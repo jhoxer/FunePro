@@ -56,6 +56,10 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
             crearTablaFacturas(db)
             migrarFacturas(db)
         }
+        if (oldVersion in 6 until 7) {
+            db.execSQL("ALTER TABLE $TABLA_FACTURAS ADD COLUMN archivo TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE $TABLA_FACTURAS ADD COLUMN tamano INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     fun todos(): List<Ingreso> = consultar(null, null)
@@ -134,7 +138,7 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
     fun facturas(): List<Factura> {
         val cursor = readableDatabase.query(
             TABLA_FACTURAS,
-            arrayOf("_id", "uri", "nombre", "tipo", "creado"),
+            arrayOf("_id", "uri", "nombre", "tipo", "creado", "archivo", "tamano"),
             null,
             null,
             null,
@@ -150,7 +154,9 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
                         uri = it.getString(1),
                         nombre = it.getString(2),
                         tipo = it.getString(3),
-                        creado = it.getLong(4)
+                        creado = it.getLong(4),
+                        archivo = it.getString(5).orEmpty(),
+                        tamano = it.getLong(6)
                     )
                 )
             }
@@ -163,6 +169,15 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         null,
         valoresFactura(factura)
     )
+
+    fun actualizarFactura(factura: Factura) {
+        writableDatabase.update(
+            TABLA_FACTURAS,
+            valoresFactura(factura),
+            "_id = ?",
+            arrayOf(factura.id.toString())
+        )
+    }
 
     fun eliminarFactura(id: Long) {
         writableDatabase.delete(TABLA_FACTURAS, "_id = ?", arrayOf(id.toString()))
@@ -186,6 +201,8 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         put("nombre", factura.nombre)
         put("tipo", factura.tipo)
         put("creado", factura.creado)
+        put("archivo", factura.archivo)
+        put("tamano", factura.tamano)
     }
 
     private fun crearTablaFacturas(db: SQLiteDatabase) {
@@ -196,7 +213,9 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
                 uri TEXT NOT NULL,
                 nombre TEXT NOT NULL DEFAULT '',
                 tipo TEXT NOT NULL DEFAULT '',
-                creado INTEGER NOT NULL DEFAULT 0
+                creado INTEGER NOT NULL DEFAULT 0,
+                archivo TEXT NOT NULL DEFAULT '',
+                tamano INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -310,7 +329,7 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
 
     companion object {
         private const val NOMBRE = "ingresos_funerarios.db"
-        private const val VERSION = 6
+        private const val VERSION = 7
         private const val TABLA = "ingresos"
         private const val TABLA_FACTURAS = "facturas"
     }

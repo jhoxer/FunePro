@@ -158,14 +158,18 @@ class DatosIOTest {
                 uri = "content://doc/1",
                 nombre = "Factura, \"especial\"",
                 tipo = "application/pdf",
-                creado = 1000L
+                creado = 1000L,
+                archivo = "f_1000_123.pdf",
+                tamano = 2048L
             ),
             Factura(
                 id = 2,
                 uri = "content://doc/2",
                 nombre = "foto.png",
                 tipo = "image/png",
-                creado = 2000L
+                creado = 2000L,
+                archivo = "f_2000_456.png",
+                tamano = 4096L
             )
         )
         val csv = DatosIO.construirCsvFacturas(facturas)
@@ -181,6 +185,16 @@ class DatosIOTest {
             )
         )
         assertTrue(DatosIO.cabeceraFacturasValida("id,uri,nombre,tipo,creado"))
+    }
+
+    @Test
+    fun facturasCsvFormatoAnteriorSinArchivo() {
+        val csv = "id,uri,nombre,tipo,creado\n" +
+            "1,content://doc/1,Foto,image/png,1000\n"
+        val facturas = DatosIO.parsearCsvFacturas(csv)
+        assertEquals(1, facturas.size)
+        assertEquals("", facturas.first().archivo)
+        assertEquals(0L, facturas.first().tamano)
     }
 }
 

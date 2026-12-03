@@ -170,6 +170,7 @@
     <string name="exportar_csv_accion">Exportar CSV  ›</string>
     <string name="importar_csv_accion">Importar CSV  ›</string>
     <string name="importar_json_accion">Importar respaldo JSON  ›</string>
+    <string name="importar_zip_accion">Importar respaldo completo (ZIP)  ›</string>
     <string name="restaurar_respaldo_accion">Restaurar respaldo  ›</string>
     <string name="reporte_mensual_accion">Reporte mensual  ›</string>
     <string name="canal_recordatorios">Cobros pendientes</string>
@@ -412,11 +413,16 @@
     <string name="factura_quitada">Factura quitada</string>
     <string name="factura_error">No se pudo adjuntar la factura</string>
     <string name="factura_nombre">Factura %1$d</string>
+    <string name="factura_sin_nombre">Factura</string>
     <string name="factura_fecha">Agregada el %1$s</string>
     <string name="factura_vista_previa">Vista previa</string>
     <string name="factura_abrir_externo">Abrir con otra app</string>
     <string name="factura_no_visor">No se pudo abrir este archivo</string>
     <string name="factura_tipo_invalido">Solo se admiten imagenes y PDF</string>
+    <string name="factura_copiando">Copiando factura…</string>
+    <string name="factura_muy_grande">La factura supera el límite de 25 MB</string>
+    <string name="factura_archivo_no_disponible">Archivo no disponible</string>
+    <string name="factura_duplicada">Esa factura ya está adjunta</string>
     <string name="facturas">Facturas</string>
     <string name="subtitulo_facturas">Facturas adjuntas</string>
     <plurals name="facturas_cantidad">
@@ -424,8 +430,14 @@
         <item quantity="other">%1$d facturas</item>
     </plurals>
     <string name="accion_importar_facturas">Importar facturas</string>
-    <string name="confirmar_reemplazo_facturas">Se reemplazarán las facturas actuales por %1$d.</string>
+    <string name="confirmar_reemplazo_facturas">Se reemplazarán las facturas actuales por %1$d. Para restaurar también los archivos usa el respaldo completo (ZIP).</string>
     <string name="facturas_importadas">Facturas importadas</string>
+    <string name="accion_importar_zip">importar el respaldo completo</string>
+    <string name="confirmar_reemplazo_zip">Se reemplazarán los datos actuales por %1$d servicios y %2$d facturas.</string>
+    <string name="zip_facturas_faltantes">%1$d facturas no incluyen archivo en el ZIP.</string>
+    <string name="respaldo_zip_importado">Respaldo completo importado</string>
+    <string name="zip_invalido">El respaldo ZIP no es válido</string>
+    <string name="zip_muy_grande">El respaldo ZIP es demasiado grande</string>
     <string name="adjuntar_factura">Adjuntar factura</string>
     <string name="abierto">Abierto</string>
     <string name="quitar_factura">Quitar</string>

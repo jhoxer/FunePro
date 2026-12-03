@@ -166,7 +166,7 @@ object DatosIO {
     }
 
     fun construirCsvFacturas(facturas: List<Factura>): String {
-        val lineas = mutableListOf("id,uri,nombre,tipo,creado")
+        val lineas = mutableListOf("id,uri,nombre,tipo,creado,archivo,tamano")
         facturas.forEach { factura ->
             lineas.add(
                 listOf(
@@ -174,7 +174,9 @@ object DatosIO {
                     factura.uri,
                     factura.nombre,
                     factura.tipo,
-                    factura.creado.toString()
+                    factura.creado.toString(),
+                    factura.archivo,
+                    factura.tamano.toString()
                 ).joinToString(",") { citarCsv(it) }
             )
         }
@@ -191,6 +193,8 @@ object DatosIO {
         val indiceNombre = cabecera.indexOf("nombre")
         val indiceTipo = cabecera.indexOf("tipo")
         val indiceCreado = cabecera.indexOf("creado")
+        val indiceArchivo = cabecera.indexOf("archivo")
+        val indiceTamano = cabecera.indexOf("tamano")
         if (indiceUri < 0) return emptyList()
         val facturas = mutableListOf<Factura>()
         registros.drop(1).forEach { linea ->
@@ -199,14 +203,17 @@ object DatosIO {
             fun campo(indice: Int): String =
                 if (indice >= 0 && indice < campos.size) campos[indice] else ""
             val uri = campo(indiceUri)
-            if (uri.isBlank()) return@forEach
+            val archivo = campo(indiceArchivo)
+            if (uri.isBlank() && archivo.isBlank()) return@forEach
             facturas.add(
                 Factura(
                     id = campo(indiceId).toLongOrNull() ?: 0L,
                     uri = uri,
                     nombre = campo(indiceNombre),
                     tipo = campo(indiceTipo),
-                    creado = campo(indiceCreado).toLongOrNull() ?: 0L
+                    creado = campo(indiceCreado).toLongOrNull() ?: 0L,
+                    archivo = archivo,
+                    tamano = campo(indiceTamano).toLongOrNull() ?: 0L
                 )
             )
         }

@@ -196,6 +196,7 @@ class AjustesDialog(
             R.id.btn_ajuste_exportar to "exportar",
             R.id.btn_ajuste_importar to "importar",
             R.id.btn_ajuste_importar_json to "importar_json",
+            R.id.btn_ajuste_importar_zip to "importar_zip",
             R.id.btn_ajuste_restaurar to "restaurar",
             R.id.btn_ajuste_reporte to "reporte",
             R.id.btn_ajuste_errores to "errores"

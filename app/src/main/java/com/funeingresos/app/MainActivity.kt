@@ -27,6 +27,7 @@ import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -57,7 +58,12 @@ import android.widget.Toolbar
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.text.DecimalFormat
@@ -67,6 +73,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 class MainActivity : Activity() {
 
@@ -79,6 +88,8 @@ class MainActivity : Activity() {
     private lateinit var navCobros: Button
     private lateinit var navFacturas: Button
     private val facturasHabilitadas = true
+    @Volatile private var exportandoZip = false
+    private var copiandoFactura = false
     private lateinit var indicadoresDock: Array<View>
     private var pantalla = 0
     private var pantallaAnterior = 0
@@ -294,36 +305,13 @@ class MainActivity : Activity() {
         if (requestCode == CODIGO_FACTURA) {
             val uri = datos?.data
             if (resultCode == Activity.RESULT_OK && uri != null) {
-                val tipo = contentResolver.getType(uri).orEmpty()
-                if (!tipo.startsWith("image/") && tipo != "application/pdf") {
-                    avisar(getString(R.string.factura_tipo_invalido))
-                    return
-                }
-                try {
-                    contentResolver.takePersistableUriPermission(
-                        uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION
-                    )
-                    val actuales = base.facturas()
-                    if (actuales.any { it.uri == uri.toString() }) {
-                        avisar(getString(R.string.factura_error))
-                        return
-                    }
-                    prepararRespaldo()
-                    base.insertarFactura(
-                        Factura(
-                            uri = uri.toString(),
-                            nombre = nombreFactura(uri, actuales.size),
-                            tipo = tipo,
-                            creado = System.currentTimeMillis()
-                        )
-                    )
-                    respaldarAutomatico()
-                    actualizarFacturas?.invoke()
-                    avisar(getString(R.string.factura_agregada))
-                } catch (_: Exception) {
-                    avisar(getString(R.string.factura_error))
-                }
+                adjuntarFactura(uri)
+            }
+            return
+        }
+        if (requestCode == CODIGO_IMPORTAR_ZIP) {
+            if (resultCode == Activity.RESULT_OK && datos?.data != null) {
+                importarZip(datos.data!!)
             }
             return
         }
@@ -875,10 +863,6 @@ class MainActivity : Activity() {
         return String.format(Locale.getDefault(), "%03d", numero)
     }
 
-    private fun nombreFactura(uri: android.net.Uri, indice: Int): String =
-        uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-            ?: getString(R.string.factura_nombre, indice + 1)
-
     private fun configurarFacturas(vista: View) {
         vista.findViewById<Button>(R.id.btn_adjuntar_factura).setOnClickListener {
             abrirSelectorFactura()
@@ -889,19 +873,221 @@ class MainActivity : Activity() {
     }
 
     private fun abrirSelectorFactura() {
+        if (copiandoFactura) {
+            avisar(getString(R.string.factura_copiando))
+            return
+        }
         val intencion = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
             addCategory(Intent.CATEGORY_OPENABLE)
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-            )
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
             startActivityForResult(intencion, CODIGO_FACTURA)
         } catch (_: android.content.ActivityNotFoundException) {
             avisar(getString(R.string.factura_error))
+        }
+    }
+
+    private fun adjuntarFactura(uri: Uri) {
+        if (copiandoFactura) {
+            avisar(getString(R.string.factura_copiando))
+            return
+        }
+        val tipo = tipoFactura(uri)
+        if (!tipo.startsWith("image/") && tipo != "application/pdf") {
+            avisar(getString(R.string.factura_tipo_invalido))
+            return
+        }
+        copiandoFactura = true
+        avisar(getString(R.string.factura_copiando))
+        consultaExecutor.execute {
+            val resultado = copiarFacturaAInterno(uri, tipo)
+            runOnUiThread {
+                copiandoFactura = false
+                if (isFinishing || isDestroyed) {
+                    if (resultado is ResultadoCopia.Ok) {
+                        File(directorioFacturas(), resultado.archivo).delete()
+                    }
+                    return@runOnUiThread
+                }
+                when (resultado) {
+                    ResultadoCopia.MuyGrande ->
+                        avisar(getString(R.string.factura_muy_grande))
+                    ResultadoCopia.Error ->
+                        avisar(getString(R.string.factura_error))
+                    is ResultadoCopia.Ok -> {
+                        val actuales = base.facturas()
+                        if (actuales.any {
+                                it.nombre == resultado.nombre && it.tamano == resultado.tamano
+                            }
+                        ) {
+                            File(directorioFacturas(), resultado.archivo).delete()
+                            avisar(getString(R.string.factura_duplicada))
+                            return@runOnUiThread
+                        }
+                        prepararRespaldo()
+                        base.insertarFactura(
+                            Factura(
+                                uri = uri.toString(),
+                                nombre = resultado.nombre,
+                                tipo = tipo,
+                                creado = System.currentTimeMillis(),
+                                archivo = resultado.archivo,
+                                tamano = resultado.tamano
+                            )
+                        )
+                        respaldarAutomatico()
+                        actualizarFacturas?.invoke()
+                        avisar(getString(R.string.factura_agregada))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun tipoFactura(uri: Uri): String {
+        val directo = try {
+            contentResolver.getType(uri).orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        if (directo.startsWith("image/") || directo == "application/pdf") return directo
+        return when (nombreOriginal(uri).substringAfterLast('.', "").lowercase(Locale.ROOT)) {
+            "png" -> "image/png"
+            "jpg", "jpeg" -> "image/jpeg"
+            "webp" -> "image/webp"
+            "gif" -> "image/gif"
+            "bmp" -> "image/bmp"
+            "heic", "heif" -> "image/heic"
+            "pdf" -> "application/pdf"
+            else -> directo
+        }
+    }
+
+    private fun nombreOriginal(uri: Uri): String {
+        try {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nombre = cursor.getString(0)?.trim().orEmpty()
+                    if (nombre.isNotBlank()) return nombre
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.factura_sin_nombre)
+    }
+
+    private fun tamanoDeclarado(uri: Uri): Long = try {
+        contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
+            if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else 0L
+        } ?: 0L
+    } catch (_: Exception) {
+        0L
+    }
+
+    private fun extensionFactura(nombre: String, tipo: String): String {
+        val extension = nombre.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        if (extension.length in 1..8 && extension.all { it.isLetterOrDigit() }) return extension
+        return when (tipo) {
+            "application/pdf" -> "pdf"
+            "image/png" -> "png"
+            "image/jpeg" -> "jpg"
+            "image/webp" -> "webp"
+            "image/gif" -> "gif"
+            "image/bmp" -> "bmp"
+            "image/heic" -> "heic"
+            else -> "bin"
+        }
+    }
+
+    private fun copiarFacturaAInterno(uri: Uri, tipo: String): ResultadoCopia {
+        val nombre = nombreOriginal(uri)
+        if (tamanoDeclarado(uri) > MAX_FACTURA) return ResultadoCopia.MuyGrande
+        val archivo = "f_${System.currentTimeMillis()}_${(100..999).random()}." +
+            extensionFactura(nombre, tipo)
+        val destino = File(directorioFacturas(), archivo)
+        var total = 0L
+        try {
+            val entrada = contentResolver.openInputStream(uri) ?: return ResultadoCopia.Error
+            entrada.use { flujo ->
+                destino.outputStream().use { salida ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val leidos = flujo.read(buffer)
+                        if (leidos < 0) break
+                        total += leidos
+                        if (total > MAX_FACTURA) {
+                            destino.delete()
+                            return ResultadoCopia.MuyGrande
+                        }
+                        salida.write(buffer, 0, leidos)
+                    }
+                }
+            }
+            if (total <= 0L) {
+                destino.delete()
+                return ResultadoCopia.Error
+            }
+            return ResultadoCopia.Ok(nombre, archivo, total)
+        } catch (_: Exception) {
+            destino.delete()
+            return ResultadoCopia.Error
+        }
+    }
+
+    private fun directorioFacturas(): File = File(filesDir, "facturas").apply { mkdirs() }
+
+    private fun archivoInterno(factura: Factura): File? {
+        if (factura.archivo.isBlank()) return null
+        if (!FacturasProvider.nombreArchivoSeguro(factura.archivo)) return null
+        return File(directorioFacturas(), factura.archivo)
+    }
+
+    private fun uriFactura(factura: Factura): Uri =
+        if (factura.archivo.isNotBlank()) {
+            Uri.Builder()
+                .scheme("content")
+                .authority("$packageName.facturas")
+                .appendPath(factura.archivo)
+                .build()
+        } else {
+            Uri.parse(factura.uri)
+        }
+
+    private fun migrarFacturasLegacy() {
+        val pendientes = base.facturas().filter { it.archivo.isBlank() && it.uri.isNotBlank() }
+        if (pendientes.isEmpty()) return
+        consultaExecutor.execute {
+            var migradas = 0
+            pendientes.forEach { factura ->
+                val resultado = copiarFacturaAInterno(Uri.parse(factura.uri), factura.tipo)
+                if (resultado is ResultadoCopia.Ok) {
+                    base.actualizarFactura(
+                        factura.copy(
+                            archivo = resultado.archivo,
+                            tamano = resultado.tamano,
+                            nombre = factura.nombre.ifBlank { resultado.nombre }
+                        )
+                    )
+                    migradas++
+                }
+            }
+            if (migradas > 0) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    respaldarAutomatico()
+                    actualizarFacturas?.invoke()
+                }
+            }
         }
     }
 
@@ -922,7 +1108,7 @@ class MainActivity : Activity() {
         }
         vacio.visibility = View.GONE
         facturas.forEachIndexed { indice, factura ->
-            val uri = android.net.Uri.parse(factura.uri)
+            val uri = uriFactura(factura)
             val tipo = factura.tipo.ifBlank {
                 try {
                     contentResolver.getType(uri).orEmpty()
@@ -932,6 +1118,7 @@ class MainActivity : Activity() {
             }
             val esPdf = tipo == "application/pdf"
             val esImagen = tipo.startsWith("image/")
+            val disponible = factura.archivo.isBlank() || archivoInterno(factura)?.isFile == true
             val tarjeta = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(8), dp(12), dp(8), dp(12))
@@ -954,7 +1141,7 @@ class MainActivity : Activity() {
                 }
             }
             val nombre = TextView(this).apply {
-                text = factura.nombre.ifBlank { nombreFactura(uri, indice) }
+                text = factura.nombre.ifBlank { getString(R.string.factura_sin_nombre) }
                 setTextColor(getColor(R.color.texto))
                 textSize = 14f
                 maxLines = 1
@@ -978,7 +1165,7 @@ class MainActivity : Activity() {
                 ).apply { setMargins(dp(8), 0, 0, 0) }
                 setOnClickListener {
                     try {
-                        mostrarVistaPreviaFactura(factura.uri)
+                        mostrarVistaPreviaFactura(factura)
                     } catch (e: Exception) {
                         avisar(getString(R.string.factura_error))
                     }
@@ -1001,14 +1188,17 @@ class MainActivity : Activity() {
                 ).apply { setMargins(dp(8), 0, 0, 0) }
                 setOnClickListener {
                     prepararRespaldo()
+                    archivoInterno(factura)?.delete()
                     base.eliminarFactura(factura.id)
                     respaldarAutomatico()
-                    try {
-                        contentResolver.releasePersistableUriPermission(
-                            uri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    } catch (_: Exception) {
+                    if (factura.uri.isNotBlank()) {
+                        try {
+                            contentResolver.releasePersistableUriPermission(
+                                Uri.parse(factura.uri),
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        } catch (_: Exception) {
+                        }
                     }
                     renderFacturas(vista)
                     avisar(getString(R.string.factura_quitada))
@@ -1020,7 +1210,9 @@ class MainActivity : Activity() {
             fila.addView(botonQuitar)
             tarjeta.addView(fila)
             val detalle = TextView(this).apply {
-                text = if (factura.creado > 0L) {
+                text = if (!disponible) {
+                    getString(R.string.factura_archivo_no_disponible)
+                } else if (factura.creado > 0L) {
                     getString(
                         R.string.factura_fecha,
                         SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -1029,7 +1221,7 @@ class MainActivity : Activity() {
                 } else {
                     ""
                 }
-                setTextColor(getColor(R.color.secundario))
+                setTextColor(getColor(if (disponible) R.color.secundario else R.color.peligro))
                 textSize = 12f
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -1055,10 +1247,16 @@ class MainActivity : Activity() {
             }
         }
     }
-    private fun mostrarVistaPreviaFactura(guardado: String) {
-        val uri = android.net.Uri.parse(guardado)
+    private fun mostrarVistaPreviaFactura(factura: Factura) {
+        val uri = uriFactura(factura)
         consultaExecutor.execute {
-            val tipo = contentResolver.getType(uri).orEmpty()
+            val tipo = factura.tipo.ifBlank {
+                try {
+                    contentResolver.getType(uri).orEmpty()
+                } catch (_: Exception) {
+                    ""
+                }
+            }
             val imagen = when {
                 tipo.startsWith("image/") -> leerImagenFactura(uri)
                 tipo == "application/pdf" -> leerPdfFactura(uri)
@@ -1806,6 +2004,7 @@ class MainActivity : Activity() {
                 "exportar" -> exportarCsv()
                 "importar" -> importarCsv()
                 "importar_json" -> importarCsv()
+                "importar_zip" -> importarZip()
                 "restaurar" -> restaurarRespaldo()
                 "reporte" -> generarReporte()
                 "errores" -> mostrarErrores()
@@ -2402,6 +2601,13 @@ class MainActivity : Activity() {
         if (!anteriorFacturas.exists() && facturas.exists()) {
             facturas.copyTo(anteriorFacturas, overwrite = true)
         }
+        if (!facturas.exists() ||
+            !facturas.readText(Charsets.UTF_8).lineSequence().firstOrNull()
+                .orEmpty().contains("archivo")
+        ) {
+            respaldarAutomatico()
+        }
+        migrarFacturasLegacy()
         exportarRespaldoExterno()
     }
 
@@ -2469,7 +2675,96 @@ class MainActivity : Activity() {
 
     private fun exportarRespaldoExterno() {
         exportarArchivoExterno(Respaldos.ARCHIVO, "FunePro-respaldo-")
-        exportarArchivoExterno(Respaldos.FACTURAS, "FunePro-facturas-")
+        exportarZipCompleto()
+    }
+
+    private fun exportarZipCompleto() {
+        if (exportandoZip) return
+        exportandoZip = true
+        consultaExecutor.execute {
+            var temporal: File? = null
+            try {
+                val datos = base.todos()
+                if (datos.isEmpty()) return@execute
+                val csvServicios = File(filesDir, Respaldos.ARCHIVO)
+                if (!csvServicios.isFile) return@execute
+                val csvFacturas = File(filesDir, Respaldos.FACTURAS)
+                val meta = File(filesDir, Respaldos.META)
+                val nombre = "FunePro-completo-" +
+                    SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) + ".zip"
+                temporal = File(cacheDir, "respaldo_completo.zip")
+                ZipOutputStream(BufferedOutputStream(FileOutputStream(temporal))).use { zip ->
+                    fun agregar(ruta: String, archivo: File) {
+                        if (!archivo.isFile) return
+                        zip.putNextEntry(ZipEntry(ruta))
+                        archivo.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                    agregar("servicios.csv", csvServicios)
+                    agregar("facturas.csv", csvFacturas)
+                    agregar("meta.json", meta)
+                    base.facturas().forEach { factura ->
+                        val archivo = archivoInterno(factura) ?: return@forEach
+                        if (archivo.isFile) agregar("facturas/${archivo.name}", archivo)
+                    }
+                }
+                publicarZip(temporal, nombre)
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "exportarZipCompleto")
+            } finally {
+                temporal?.delete()
+                exportandoZip = false
+            }
+        }
+    }
+
+    private fun publicarZip(origen: File, nombre: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val existente = contentResolver.query(
+                coleccion,
+                arrayOf(MediaStore.Downloads._ID),
+                "${MediaStore.Downloads.DISPLAY_NAME} = ?",
+                arrayOf(nombre),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    ContentUris.withAppendedId(coleccion, cursor.getLong(0))
+                } else {
+                    null
+                }
+            }
+            val destino = existente ?: contentResolver.insert(
+                coleccion,
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/zip")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+            ) ?: return
+            contentResolver.openOutputStream(destino, "wt")?.use { salida ->
+                origen.inputStream().use { it.copyTo(salida) }
+            }
+            if (existente == null) {
+                contentResolver.update(
+                    destino,
+                    ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                    null,
+                    null
+                )
+            }
+            rotarRespaldosExternos(coleccion, "FunePro-completo-")
+        } else {
+            val directorio = Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOWNLOADS
+            )
+            directorio.mkdirs()
+            origen.copyTo(File(directorio, nombre), overwrite = true)
+            directorio.listFiles { candidato ->
+                candidato.name.startsWith("FunePro-completo-")
+            }?.sortedByDescending { it.name }?.drop(14)?.forEach { it.delete() }
+        }
     }
 
     private fun exportarArchivoExterno(archivo: String, prefijo: String) {
@@ -2692,6 +2987,222 @@ class MainActivity : Activity() {
         startActivityForResult(intencion, CODIGO_IMPORTAR)
     }
 
+    private fun importarZip() {
+        val intencion = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(
+                Intent.EXTRA_MIME_TYPES,
+                arrayOf(
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/octet-stream"
+                )
+            )
+            putExtra(
+                "android.provider.extra.INITIAL_URI",
+                DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents",
+                    "primary:Download"
+                )
+            )
+        }
+        try {
+            startActivityForResult(intencion, CODIGO_IMPORTAR_ZIP)
+        } catch (_: Exception) {
+            avisar(getString(R.string.error_importar))
+        }
+    }
+
+    private fun importarZip(uri: Uri) {
+        consultaExecutor.execute {
+            val extraido = File(cacheDir, "zip_extraido")
+            val temporal = File(cacheDir, "importar.zip")
+            val resultado = try {
+                extraido.deleteRecursively()
+                copiarArchivoLimitado(uri, temporal, MAX_ZIP)
+                val (servicios, facturas) = extraerZip(temporal, extraido)
+                if (servicios.isEmpty()) null else RespaldoZip(servicios, facturas, extraido)
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "importarZip")
+                null
+            } finally {
+                temporal.delete()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    extraido.deleteRecursively()
+                    return@runOnUiThread
+                }
+                if (resultado == null) {
+                    extraido.deleteRecursively()
+                    avisar(getString(R.string.zip_invalido))
+                } else {
+                    confirmarImportacionZip(resultado)
+                }
+            }
+        }
+    }
+
+    private fun copiarArchivoLimitado(uri: Uri, destino: File, limite: Long) {
+        val entrada = contentResolver.openInputStream(uri)
+            ?: throw IOException("Sin entrada para el ZIP")
+        entrada.use { flujo ->
+            destino.outputStream().use { salida ->
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val leidos = flujo.read(buffer)
+                    if (leidos < 0) break
+                    total += leidos
+                    if (total > limite) throw IOException("ZIP demasiado grande")
+                    salida.write(buffer, 0, leidos)
+                }
+                if (total <= 0L) throw IOException("ZIP vacio")
+            }
+        }
+    }
+
+    private fun extraerZip(origen: File, destino: File): Pair<List<Ingreso>, List<Factura>> {
+        var total = 0L
+        var entradas = 0
+        ZipInputStream(BufferedInputStream(FileInputStream(origen))).use { zip ->
+            while (true) {
+                val entrada = zip.nextEntry ?: break
+                entradas++
+                if (entradas > 2000) throw IOException("Demasiadas entradas")
+                if (entrada.isDirectory) {
+                    zip.closeEntry()
+                    continue
+                }
+                val nombre = entrada.name.replace('\\', '/')
+                if (nombre.startsWith("/") || nombre.split('/').any { it == ".." }) {
+                    throw IOException("Ruta insegura")
+                }
+                val esFactura = nombre.startsWith("facturas/") &&
+                    !nombre.removePrefix("facturas/").contains('/')
+                if (nombre != "servicios.csv" && nombre != "facturas.csv" &&
+                    nombre != "meta.json" && !esFactura
+                ) {
+                    throw IOException("Entrada no esperada")
+                }
+                val archivo = File(destino, nombre)
+                archivo.parentFile?.mkdirs()
+                archivo.outputStream().use { salida ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val leidos = zip.read(buffer)
+                        if (leidos < 0) break
+                        total += leidos
+                        if (total > MAX_ZIP) throw IOException("ZIP demasiado grande")
+                        salida.write(buffer, 0, leidos)
+                    }
+                }
+                zip.closeEntry()
+            }
+        }
+        val csvServicios = File(destino, "servicios.csv")
+        if (!csvServicios.isFile) throw IOException("Sin servicios.csv")
+        val textoServicios = csvServicios.readText(Charsets.UTF_8)
+        if (!DatosIO.cabeceraCsvValida(textoServicios)) {
+            throw IOException("Cabecera de servicios no valida")
+        }
+        val servicios = parsearCsv(textoServicios)
+        if (servicios.isEmpty()) throw IOException("Servicios vacios")
+        val csvFacturas = File(destino, "facturas.csv")
+        val facturas = if (csvFacturas.isFile) {
+            val textoFacturas = csvFacturas.readText(Charsets.UTF_8)
+            if (DatosIO.cabeceraFacturasValida(textoFacturas)) {
+                DatosIO.parsearCsvFacturas(textoFacturas)
+            } else {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+        return servicios to facturas
+    }
+
+    private fun confirmarImportacionZip(respaldo: RespaldoZip) {
+        val faltantes = respaldo.facturas.count { factura ->
+            factura.archivo.isNotBlank() &&
+                !File(File(respaldo.extraido, "facturas"), factura.archivo).isFile
+        }
+        val mensaje = buildString {
+            append(
+                getString(
+                    R.string.confirmar_reemplazo_zip,
+                    respaldo.servicios.size,
+                    respaldo.facturas.size
+                )
+            )
+            if (faltantes > 0) {
+                append("\n\n")
+                append(getString(R.string.zip_facturas_faltantes, faltantes))
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(
+                getString(
+                    R.string.confirmar_reemplazo,
+                    getString(R.string.accion_importar_zip)
+                )
+            )
+            .setMessage(mensaje)
+            .setNegativeButton(R.string.cancelar) { _, _ ->
+                respaldo.extraido.deleteRecursively()
+            }
+            .setPositiveButton(R.string.reemplazar) { _, _ ->
+                aplicarRespaldoZip(respaldo)
+            }
+            .setOnCancelListener { respaldo.extraido.deleteRecursively() }
+            .show()
+    }
+
+    private fun aplicarRespaldoZip(respaldo: RespaldoZip) {
+        try {
+            val destinoDir = directorioFacturas()
+            val origenDir = File(respaldo.extraido, "facturas")
+            respaldo.facturas.forEach { factura ->
+                if (factura.archivo.isBlank() ||
+                    !FacturasProvider.nombreArchivoSeguro(factura.archivo)
+                ) {
+                    return@forEach
+                }
+                val origen = File(origenDir, factura.archivo)
+                if (origen.isFile) {
+                    origen.copyTo(File(destinoDir, factura.archivo), overwrite = true)
+                }
+            }
+            prepararRespaldo()
+            base.reemplazarTodo(
+                respaldo.servicios.mapIndexed { indice, ingreso ->
+                    ingreso.copy(id = indice + 1L)
+                }
+            )
+            base.reemplazarFacturas(respaldo.facturas)
+            limpiarFacturasHuerfanas(respaldo.facturas)
+            respaldarAutomatico()
+            actualizarFacturas?.invoke()
+            mostrarPantalla(pantalla)
+            avisar(getString(R.string.respaldo_zip_importado))
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "aplicarRespaldoZip")
+            avisar(getString(R.string.error_importar))
+        } finally {
+            respaldo.extraido.deleteRecursively()
+        }
+    }
+
+    private fun limpiarFacturasHuerfanas(facturas: List<Factura>) {
+        val referenciados = facturas
+            .mapNotNull { it.archivo.takeIf { nombre -> nombre.isNotBlank() } }
+            .toSet()
+        directorioFacturas().listFiles()?.forEach { archivo ->
+            if (archivo.name !in referenciados) archivo.delete()
+        }
+    }
+
     private fun confirmarReemplazoFacturas(facturas: List<Factura>) {
         AlertDialog.Builder(this)
             .setTitle(
@@ -2752,7 +3263,10 @@ class MainActivity : Activity() {
                         if (archivoFacturas.exists()) {
                             val contenidoFacturas = archivoFacturas.readText(Charsets.UTF_8)
                             if (DatosIO.cabeceraFacturasValida(contenidoFacturas)) {
-                                DatosIO.parsearCsvFacturas(contenidoFacturas)
+                                DatosIO.parsearCsvFacturas(contenidoFacturas).filter { factura ->
+                                    factura.archivo.isBlank() ||
+                                        archivoInterno(factura)?.isFile == true
+                                }
                             } else {
                                 null
                             }
@@ -2899,12 +3413,27 @@ class MainActivity : Activity() {
         val empresa: String = ""
     )
 
+    private sealed class ResultadoCopia {
+        data class Ok(val nombre: String, val archivo: String, val tamano: Long) : ResultadoCopia()
+        object MuyGrande : ResultadoCopia()
+        object Error : ResultadoCopia()
+    }
+
+    private data class RespaldoZip(
+        val servicios: List<Ingreso>,
+        val facturas: List<Factura>,
+        val extraido: File
+    )
+
     companion object {
         private const val CODIGO_IMPORTAR = 41
         private const val CODIGO_PERMISO = 42
         private const val CODIGO_NOTIFICACION = 43
         private const val CODIGO_FACTURA = 44
+        private const val CODIGO_IMPORTAR_ZIP = 45
         private const val MAX_IMPORT = 10 * 1024 * 1024
+        private const val MAX_FACTURA = 25L * 1024 * 1024
+        private const val MAX_ZIP = 300L * 1024 * 1024
         private var erroresInstalados = false
     }
 

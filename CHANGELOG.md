@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.33 (code 66) — Facturas autocontenidas y respaldo completo
+- Al adjuntar una factura se copia el archivo a almacenamiento interno (`files/facturas`): ya no depende del archivo original ni de permisos de URI. Si se borra o renombra la foto/PDF original, la factura sigue abriéndose.
+- Límite de 25 MB por factura y detección de duplicados por nombre y tamaño; la copia se hace en segundo plano para no bloquear la interfaz.
+- Vista previa y "Abrir con otra app" usan un `ContentProvider` propio; al quitar una factura se borra también su archivo interno.
+- Migración automática de facturas antiguas basadas en URI: se copian al almacenamiento interno al abrir la app.
+- Respaldo completo diario `FunePro-completo-AAAAMMDD.zip` en Descargas con servicios, facturas, metadatos y todos los archivos adjuntos; rotación de 14 copias. Sustituye al CSV externo de facturas.
+- Nuevo Ajustes → Datos → Importar respaldo completo (ZIP): restaura servicios y facturas con sus archivos, con validación de rutas y límites de tamaño.
+- El CSV interno de facturas incluye las columnas `archivo` y `tamano`; se sigue leyendo el formato anterior.
+
 ## 1.5.32 (code 65) — Facturas sueltas y respaldo propio
 - Al adjuntar una factura ya no se elige un servicio: el botón abre directamente el selector de archivo y la factura queda en la lista general.
 - Las facturas se guardan en una tabla propia (imagen/PDF, nombre, tipo y fecha) y se muestran con su fecha de alta, sin etiqueta "De: servicio".

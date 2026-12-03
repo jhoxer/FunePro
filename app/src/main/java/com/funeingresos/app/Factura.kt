@@ -5,5 +5,7 @@ data class Factura(
     val uri: String,
     val nombre: String,
     val tipo: String,
-    val creado: Long
+    val creado: Long,
+    val archivo: String = "",
+    val tamano: Long = 0
 )

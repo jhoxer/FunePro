@@ -147,6 +147,26 @@
             android:textSize="@dimen/texto_14" />
 
         <Button
+            android:id="@+id/btn_ajuste_importar_zip"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_importar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/importar_zip_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
             android:id="@+id/btn_ajuste_restaurar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/tamano_tacto"

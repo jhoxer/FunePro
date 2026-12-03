@@ -14,8 +14,8 @@ android {
         applicationId = "com.funeingresos.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 65
-        versionName = "1.5.32"
+        versionCode = 66
+        versionName = "1.5.33"
     }
 
     buildTypes {
