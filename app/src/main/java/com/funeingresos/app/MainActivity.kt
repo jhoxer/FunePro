@@ -7,6 +7,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.DialogInterface
@@ -77,6 +78,7 @@ class MainActivity : Activity() {
     private lateinit var navServicios: Button
     private lateinit var navCobros: Button
     private lateinit var navFacturas: Button
+    private val facturasHabilitadas = false
     private lateinit var indicadoresDock: Array<View>
     private var pantalla = 0
     private var pantallaAnterior = 0
@@ -174,6 +176,8 @@ class MainActivity : Activity() {
         navServicios = findViewById(R.id.nav_servicios)
         navCobros = findViewById(R.id.nav_cobros)
         navFacturas = findViewById(R.id.nav_facturas)
+        findViewById<View>(R.id.panel_nav_facturas).visibility =
+            if (facturasHabilitadas) View.VISIBLE else View.GONE
         indicadoresDock = arrayOf(
             findViewById(R.id.indicador_inicio),
             findViewById(R.id.indicador_servicios),
@@ -214,6 +218,7 @@ class MainActivity : Activity() {
             mostrarPantalla(2)
         }
         navFacturas.setOnClickListener {
+            if (!facturasHabilitadas) return@setOnClickListener
             navFacturas.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             mostrarPantalla(3)
         }
@@ -224,7 +229,7 @@ class MainActivity : Activity() {
             desbloqueado = savedInstanceState.getBoolean("desbloqueado", !pinConfigurado())
         } else {
             desbloqueado = !pinConfigurado()
-            intent?.getIntExtra("pantalla", -1)?.takeIf { it in 0..3 }?.let { pantalla = it }
+            intent?.getIntExtra("pantalla", -1)?.takeIf { it in 0..2 }?.let { pantalla = it }
         }
         if (desbloqueado) {
             mostrarPantalla(pantalla)
@@ -238,7 +243,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent?.getIntExtra("pantalla", -1)?.takeIf { it in 0..3 }?.let { destino ->
+        intent?.getIntExtra("pantalla", -1)?.takeIf { it in 0..2 }?.let { destino ->
             pantalla = destino
             if (desbloqueado) mostrarPantalla(destino)
         }
@@ -2398,6 +2403,7 @@ class MainActivity : Activity() {
         if (!anterior.exists()) {
             File(filesDir, Respaldos.ARCHIVO).copyTo(anterior, overwrite = true)
         }
+        exportarRespaldoExterno()
     }
 
     private fun respaldoVencido(): Boolean {
@@ -2413,6 +2419,7 @@ class MainActivity : Activity() {
 
     private fun respaldarAhora() {
         respaldarAutomatico()
+        exportarRespaldoExterno()
         val registros = base.todos().size
         avisar(getString(R.string.respaldo_realizado, registros))
     }
@@ -2449,6 +2456,87 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             RegistroErrores.registrar(this, e, "respaldarAutomatico")
             avisar(getString(R.string.no_se_pudo_actualizar_respaldo))
+        }
+    }
+
+    private fun exportarRespaldoExterno() {
+        try {
+            val origen = File(filesDir, Respaldos.ARCHIVO)
+            if (!origen.exists()) return
+            val contenido = origen.readText(Charsets.UTF_8)
+            val registros = contenido.lineSequence().count { it.isNotBlank() } - 1
+            if (registros <= 0) return
+            val nombre = "FunePro-respaldo-" +
+                SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) + ".csv"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val existente = contentResolver.query(
+                    coleccion,
+                    arrayOf(MediaStore.Downloads._ID),
+                    "${MediaStore.Downloads.DISPLAY_NAME} = ?",
+                    arrayOf(nombre),
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        ContentUris.withAppendedId(coleccion, cursor.getLong(0))
+                    } else {
+                        null
+                    }
+                }
+                val destino = existente ?: contentResolver.insert(
+                    coleccion,
+                    ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                        put(MediaStore.Downloads.MIME_TYPE, "text/csv")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                ) ?: return
+                contentResolver.openOutputStream(destino, "wt")?.use { salida ->
+                    salida.write(contenido.toByteArray(Charsets.UTF_8))
+                }
+                if (existente == null) {
+                    contentResolver.update(
+                        destino,
+                        ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                        null,
+                        null
+                    )
+                }
+                rotarRespaldosExternos(coleccion)
+            } else {
+                val directorio = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS
+                )
+                directorio.mkdirs()
+                File(directorio, nombre).writeText(contenido, Charsets.UTF_8)
+                directorio.listFiles { archivo -> archivo.name.startsWith("FunePro-respaldo-") }
+                    ?.sortedByDescending { it.name }
+                    ?.drop(14)
+                    ?.forEach { it.delete() }
+            }
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "exportarRespaldoExterno")
+        }
+    }
+
+    private fun rotarRespaldosExternos(coleccion: Uri) {
+        try {
+            val ids = mutableListOf<Long>()
+            contentResolver.query(
+                coleccion,
+                arrayOf(MediaStore.Downloads._ID),
+                "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?",
+                arrayOf("FunePro-respaldo-%"),
+                "${MediaStore.Downloads.DISPLAY_NAME} DESC"
+            )?.use { cursor ->
+                while (cursor.moveToNext()) ids.add(cursor.getLong(0))
+            }
+            ids.drop(14).forEach { id ->
+                contentResolver.delete(ContentUris.withAppendedId(coleccion, id), null, null)
+            }
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "rotarRespaldosExternos")
         }
     }
 

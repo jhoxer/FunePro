@@ -159,6 +159,7 @@
             </FrameLayout>
 
             <FrameLayout
+                android:id="@+id/panel_nav_facturas"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/tamano_tacto"
                 android:layout_marginStart="@dimen/espacio_8"

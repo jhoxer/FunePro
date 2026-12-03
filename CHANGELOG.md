@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.30 (code 63) — Respaldo externo diario y línea estable
+- Respaldo automático en Descargas (`FunePro-respaldo-AAAAMMDD.csv`): se actualiza al abrir la app y al tocar “Respaldar ahora”, conserva las últimas 14 copias y nunca escribe un respaldo vacío.
+- La pestaña Facturas queda oculta en esta línea estable hasta corregir el cierre inesperado; el código se conserva para retomarla en una rama aparte.
+- Se eliminan duplicados de la recuperación y el proyecto queda bajo control de versiones git.
+
 ## 1.5.28 (code 61) — Apartado de facturas
 - Nueva pestaña “Facturas” en el dock inferior, como sección independiente de la ficha del servicio.
 - Selector de servicio y del archivo para adjuntar facturas en imagen (JPG, PNG y otras) o PDF; solo se aceptan imágenes y PDF.
