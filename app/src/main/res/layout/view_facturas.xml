@@ -64,39 +64,44 @@
             android:overScrollMode="never">
 
             <LinearLayout
-                android:id="@+id/contenedor_facturas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/espacio_12" />
+                android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/vacio_facturas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_24"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="@dimen/tamano_tacto"
-                    android:layout_height="@dimen/tamano_tacto"
-                    android:background="@drawable/bg_circulo_suave"
-                    android:elevation="@dimen/elevacion_4"
-                    android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-                    android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
-                    android:src="@drawable/ic_baseline_insert_drive_file_24"
-                    android:contentDescription="@string/facturas_vacio"
-                     />
-
-                <TextView
-                    style="@style/Texto.Subtitulo"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/contenedor_facturas"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_8"
-                    android:text="@string/facturas_vacio"
-                    android:textColor="@color/secundario" />
+                    android:orientation="vertical"
+                    android:paddingBottom="@dimen/espacio_12" />
+
+                <LinearLayout
+                    android:id="@+id/vacio_facturas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_24"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="@dimen/tamano_tacto"
+                        android:layout_height="@dimen/tamano_tacto"
+                        android:background="@drawable/bg_circulo_suave"
+                        android:elevation="@dimen/elevacion_4"
+                        android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+                        android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+                        android:src="@drawable/ic_baseline_insert_drive_file_24"
+                        android:contentDescription="@string/facturas_vacio" />
+
+                    <TextView
+                        style="@style/Texto.Subtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_8"
+                        android:text="@string/facturas_vacio"
+                        android:textColor="@color/secundario" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
     </LinearLayout>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.31 (code 64) — Facturas corregidas y reactivadas
+- Corregido el cierre inesperado al abrir Facturas: el `ScrollView` tenía dos hijos directos; ahora el contenido va dentro de un contenedor único.
+- Pestaña Facturas reactivada: adjuntar imágenes o PDF a un servicio, vista previa dentro de la app, apertura externa y eliminación con liberación del permiso.
+- Los adjuntos se conservan entre sesiones mediante permisos persistentes de lectura.
+
 ## 1.5.30 (code 63) — Respaldo externo diario y línea estable
 - Respaldo automático en Descargas (`FunePro-respaldo-AAAAMMDD.csv`): se actualiza al abrir la app y al tocar “Respaldar ahora”, conserva las últimas 14 copias y nunca escribe un respaldo vacío.
 - La pestaña Facturas queda oculta en esta línea estable hasta corregir el cierre inesperado; el código se conserva para retomarla en una rama aparte.

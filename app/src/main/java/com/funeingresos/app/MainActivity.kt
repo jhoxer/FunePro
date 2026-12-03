@@ -78,7 +78,7 @@ class MainActivity : Activity() {
     private lateinit var navServicios: Button
     private lateinit var navCobros: Button
     private lateinit var navFacturas: Button
-    private val facturasHabilitadas = false
+    private val facturasHabilitadas = true
     private lateinit var indicadoresDock: Array<View>
     private var pantalla = 0
     private var pantallaAnterior = 0
@@ -313,7 +313,9 @@ class MainActivity : Activity() {
                     }
                     actuales.add(uri.toString())
                     val actualizado = ingreso.copy(fotos = actuales.joinToString("|"))
+                    prepararRespaldo()
                     base.actualizar(actualizado)
+                    respaldarAutomatico()
                     ingresoFacturaDestino = null
                     actualizarFacturas?.invoke()
                     avisar(getString(R.string.factura_agregada))
@@ -1009,7 +1011,9 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     val restantes = facturasDe(ingreso).filter { it != guardado }
                     val actualizado = ingreso.copy(fotos = restantes.joinToString("|"))
+                    prepararRespaldo()
                     base.actualizar(actualizado)
+                    respaldarAutomatico()
                     try {
                         contentResolver.releasePersistableUriPermission(
                             uri,
