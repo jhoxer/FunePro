@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+codigo_diseno.txt

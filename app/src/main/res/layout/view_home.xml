@@ -1,0 +1,555 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <TextView
+            android:id="@+id/txt_saludo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/saludo_inicial"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_28"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txt_fecha"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:text="@string/fecha_inicial"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+
+        <TextView
+            style="@style/Texto.Subtitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:text="@string/subtitulo_home" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_hero"
+            android:elevation="@dimen/elevacion_8"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_20">
+
+            <View
+                android:layout_width="@dimen/ancho_accent"
+                android:layout_height="@dimen/grosor_accent"
+                android:layout_marginBottom="@dimen/espacio_12"
+                android:background="@drawable/bg_accent_claro" />
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ingresos_mes"
+                android:textColor="@color/en_primario" />
+
+            <TextView
+                android:id="@+id/total_mes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:text="0.00"
+                android:textColor="@color/en_primario"
+                android:textSize="@dimen/texto_34"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:text="@string/total_cobrado_mes"
+                android:textColor="@color/en_primario"
+                android:textSize="@dimen/texto_12" />
+
+            <Button
+                android:id="@+id/btn_nuevo_home"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:background="@drawable/bg_boton_hero"
+                android:foreground="@drawable/ripple_pildora"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/nuevo_ingreso"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_14"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+                android:orientation="vertical"
+                android:padding="@dimen/espacio_16">
+
+                <TextView
+                    style="@style/Texto.Etiqueta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/por_cobrar" />
+
+                <TextView
+                    android:id="@+id/total_pendiente"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_8"
+                    android:text="0.00"
+                    android:textColor="@color/peligro"
+                    android:textSize="@dimen/texto_20"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_16"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+                android:orientation="vertical"
+                android:padding="@dimen/espacio_16">
+
+                <TextView
+                    style="@style/Texto.Etiqueta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/servicios_hoy" />
+
+                <TextView
+                    android:id="@+id/cantidad_hoy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_8"
+                    android:text="0"
+                    android:textColor="@color/exito"
+                    android:textSize="@dimen/texto_20"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/contenedor_calculadora_home"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_card"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <TextView
+                style="@style/Texto.Titulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/actividad_reciente"
+                android:textSize="@dimen/texto_16" />
+
+            <LinearLayout
+                android:id="@+id/contenedor_recientes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_card"
+            android:contentDescription="@string/cd_tendencia"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_chip_estadistica">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_reporte"
+                        android:tint="?attr/colorPrimarioTexto" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Texto.Titulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/facturado_titulo" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_4"
+                        android:text="@string/facturado_subtitulo"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/desde_primer_servicio"
+                android:textColor="@color/secundario"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:background="@drawable/bg_estadistica"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="@dimen/espacio_12">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/facturado_total_etiqueta"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+
+                    <TextView
+                        android:id="@+id/txt_facturado_total"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_4"
+                        android:textColor="?attr/colorPrimarioTexto"
+                        android:textSize="@dimen/texto_20"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:layout_marginEnd="@dimen/espacio_12"
+                    android:background="@color/borde"
+                    android:importantForAccessibility="no" />
+
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_estadistica"
+                    android:orientation="vertical"
+                    android:padding="@dimen/espacio_12">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/leyenda_cobrado"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+
+                    <TextView
+                        android:id="@+id/txt_cobrado_total"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_4"
+                        android:gravity="end"
+                        android:textColor="@color/estado_cobrado"
+                        android:textSize="@dimen/texto_18"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_estadistica"
+                    android:orientation="vertical"
+                    android:padding="@dimen/espacio_12">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/leyenda_pendiente"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+
+                    <TextView
+                        android:id="@+id/txt_pendiente_total"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_4"
+                        android:gravity="end"
+                        android:textColor="@color/estado_pendiente"
+                        android:textSize="@dimen/texto_18"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:background="@color/borde"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_12"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:background="@drawable/bg_punto_cobrado"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_4"
+                    android:text="@string/leyenda_cobrado"
+                    android:textColor="@color/secundario"
+                    android:textSize="@dimen/texto_12" />
+
+                <View
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:background="@drawable/bg_punto_pendiente"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_4"
+                    android:text="@string/leyenda_pendiente"
+                    android:textColor="@color/secundario"
+                    android:textSize="@dimen/texto_12" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginTop="@dimen/espacio_12"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/semana_0"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ripple_pildora"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/barra_pendiente_0"
+                        android:layout_width="20dp"
+                        android:layout_height="0dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_barra_pendiente"
+                        android:importantForAccessibility="no" />
+
+                    <View
+                        android:id="@+id/barra_semana_0"
+                        android:layout_width="20dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_barra_tendencia"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_8"
+                        android:text="@string/semana_1"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/semana_1"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ripple_pildora"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/barra_pendiente_1"
+                        android:layout_width="20dp"
+                        android:layout_height="0dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_barra_pendiente"
+                        android:importantForAccessibility="no" />
+
+                    <View
+                        android:id="@+id/barra_semana_1"
+                        android:layout_width="20dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_barra_tendencia"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_8"
+                        android:text="@string/semana_2"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/semana_2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ripple_pildora"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/barra_pendiente_2"
+                        android:layout_width="20dp"
+                        android:layout_height="0dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_barra_pendiente"
+                        android:importantForAccessibility="no" />
+
+                    <View
+                        android:id="@+id/barra_semana_2"
+                        android:layout_width="20dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_barra_tendencia"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_8"
+                        android:text="@string/semana_3"
+                        android:textColor="@color/secundario"
+                        android:textSize="@dimen/texto_12" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/semana_3"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ripple_pildora"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/barra_pendiente_3"
+                        android:layout_width="20dp"
+                        android:layout_height="0dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="@drawable/bg_barra_pendiente"
+                        android:importantForAccessibility="no" />
+
+                    <View
+                        android:id="@+id/barra_semana_3"
+                        android:layout_width="20dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_barra_tendencia_actual"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_8"
+                        android:text="@string/semana_4"
+                        android:textColor="?attr/colorPrimarioTexto"
+                        android:textSize="@dimen/texto_12"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
+

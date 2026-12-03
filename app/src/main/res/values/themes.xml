@@ -1,0 +1,260 @@
+<resources>
+
+    <style name="Theme.IngresosFunerarios" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="colorPrimario">@color/primario</item>
+        <item name="colorPrimarioTexto">@color/primario_texto</item>
+        <item name="colorPrimarioClaro">@color/primario_claro</item>
+        <item name="colorPrimarioSuave">@color/primario_suave</item>
+        <item name="android:colorPrimary">@color/primario</item>
+        <item name="android:colorPrimaryDark">@color/primario</item>
+        <item name="android:colorAccent">@color/primario</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/secundario</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:navigationBarColor">@color/nav</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios</item>
+        <item name="android:dialogTheme">@style/Theme.DialogoFunerarios</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Azul" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/azul</item>
+        <item name="colorPrimarioTexto">@color/azul_texto</item>
+        <item name="colorPrimarioClaro">@color/azul_claro</item>
+        <item name="colorPrimarioSuave">@color/azul_suave</item>
+        <item name="android:colorPrimary">@color/azul</item>
+        <item name="android:colorPrimaryDark">@color/azul</item>
+        <item name="android:colorAccent">@color/azul</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Azul</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Verde" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/verde</item>
+        <item name="colorPrimarioTexto">@color/verde_texto</item>
+        <item name="colorPrimarioClaro">@color/verde_claro</item>
+        <item name="colorPrimarioSuave">@color/verde_suave</item>
+        <item name="android:colorPrimary">@color/verde</item>
+        <item name="android:colorPrimaryDark">@color/verde</item>
+        <item name="android:colorAccent">@color/verde</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Verde</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Naranja" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/naranja</item>
+        <item name="colorPrimarioTexto">@color/naranja_texto</item>
+        <item name="colorPrimarioClaro">@color/naranja_claro</item>
+        <item name="colorPrimarioSuave">@color/naranja_suave</item>
+        <item name="android:colorPrimary">@color/naranja</item>
+        <item name="android:colorPrimaryDark">@color/naranja</item>
+        <item name="android:colorAccent">@color/naranja</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Naranja</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Morado" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/morado</item>
+        <item name="colorPrimarioTexto">@color/morado_texto</item>
+        <item name="colorPrimarioClaro">@color/morado_claro</item>
+        <item name="colorPrimarioSuave">@color/morado_suave</item>
+        <item name="android:colorPrimary">@color/morado</item>
+        <item name="android:colorPrimaryDark">@color/morado</item>
+        <item name="android:colorAccent">@color/morado</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Morado</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Rojo" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/rojo</item>
+        <item name="colorPrimarioTexto">@color/rojo_texto</item>
+        <item name="colorPrimarioClaro">@color/rojo_claro</item>
+        <item name="colorPrimarioSuave">@color/rojo_suave</item>
+        <item name="android:colorPrimary">@color/rojo</item>
+        <item name="android:colorPrimaryDark">@color/rojo</item>
+        <item name="android:colorAccent">@color/rojo</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Rojo</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Rosa" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/rosa</item>
+        <item name="colorPrimarioTexto">@color/rosa_texto</item>
+        <item name="colorPrimarioClaro">@color/rosa_claro</item>
+        <item name="colorPrimarioSuave">@color/rosa_suave</item>
+        <item name="android:colorPrimary">@color/rosa</item>
+        <item name="android:colorPrimaryDark">@color/rosa</item>
+        <item name="android:colorAccent">@color/rosa</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Rosa</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Turquesa" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/turquesa</item>
+        <item name="colorPrimarioTexto">@color/turquesa_texto</item>
+        <item name="colorPrimarioClaro">@color/turquesa_claro</item>
+        <item name="colorPrimarioSuave">@color/turquesa_suave</item>
+        <item name="android:colorPrimary">@color/turquesa</item>
+        <item name="android:colorPrimaryDark">@color/turquesa</item>
+        <item name="android:colorAccent">@color/turquesa</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Turquesa</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Lima" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/lima</item>
+        <item name="colorPrimarioTexto">@color/lima_texto</item>
+        <item name="colorPrimarioClaro">@color/lima_claro</item>
+        <item name="colorPrimarioSuave">@color/lima_suave</item>
+        <item name="android:colorPrimary">@color/lima</item>
+        <item name="android:colorPrimaryDark">@color/lima</item>
+        <item name="android:colorAccent">@color/lima</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Lima</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Dorado" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/dorado</item>
+        <item name="colorPrimarioTexto">@color/dorado_texto</item>
+        <item name="colorPrimarioClaro">@color/dorado_claro</item>
+        <item name="colorPrimarioSuave">@color/dorado_suave</item>
+        <item name="android:colorPrimary">@color/dorado</item>
+        <item name="android:colorPrimaryDark">@color/dorado</item>
+        <item name="android:colorAccent">@color/dorado</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Dorado</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Grafito" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/grafito</item>
+        <item name="colorPrimarioTexto">@color/grafito_texto</item>
+        <item name="colorPrimarioClaro">@color/grafito_claro</item>
+        <item name="colorPrimarioSuave">@color/grafito_suave</item>
+        <item name="android:colorPrimary">@color/grafito</item>
+        <item name="android:colorPrimaryDark">@color/grafito</item>
+        <item name="android:colorAccent">@color/grafito</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Grafito</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+        <item name="colorPrimario">@color/primario</item>
+        <item name="colorPrimarioTexto">@color/primario_texto</item>
+        <item name="colorPrimarioClaro">@color/primario_claro</item>
+        <item name="colorPrimarioSuave">@color/primario_suave</item>
+        <item name="android:colorPrimary">@color/primario</item>
+        <item name="android:colorPrimaryDark">@color/primario</item>
+        <item name="android:colorAccent">@color/primario</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:buttonBarButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/secundario</item>
+        <item name="android:windowAnimationStyle">@style/DialogAnimation</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Azul" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/azul</item>
+        <item name="colorPrimarioTexto">@color/azul_texto</item>
+        <item name="colorPrimarioClaro">@color/azul_claro</item>
+        <item name="colorPrimarioSuave">@color/azul_suave</item>
+        <item name="android:colorPrimary">@color/azul</item>
+        <item name="android:colorPrimaryDark">@color/azul</item>
+        <item name="android:colorAccent">@color/azul</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Verde" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/verde</item>
+        <item name="colorPrimarioTexto">@color/verde_texto</item>
+        <item name="colorPrimarioClaro">@color/verde_claro</item>
+        <item name="colorPrimarioSuave">@color/verde_suave</item>
+        <item name="android:colorPrimary">@color/verde</item>
+        <item name="android:colorPrimaryDark">@color/verde</item>
+        <item name="android:colorAccent">@color/verde</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Naranja" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/naranja</item>
+        <item name="colorPrimarioTexto">@color/naranja_texto</item>
+        <item name="colorPrimarioClaro">@color/naranja_claro</item>
+        <item name="colorPrimarioSuave">@color/naranja_suave</item>
+        <item name="android:colorPrimary">@color/naranja</item>
+        <item name="android:colorPrimaryDark">@color/naranja</item>
+        <item name="android:colorAccent">@color/naranja</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Morado" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/morado</item>
+        <item name="colorPrimarioTexto">@color/morado_texto</item>
+        <item name="colorPrimarioClaro">@color/morado_claro</item>
+        <item name="colorPrimarioSuave">@color/morado_suave</item>
+        <item name="android:colorPrimary">@color/morado</item>
+        <item name="android:colorPrimaryDark">@color/morado</item>
+        <item name="android:colorAccent">@color/morado</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Rojo" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/rojo</item>
+        <item name="colorPrimarioTexto">@color/rojo_texto</item>
+        <item name="colorPrimarioClaro">@color/rojo_claro</item>
+        <item name="colorPrimarioSuave">@color/rojo_suave</item>
+        <item name="android:colorPrimary">@color/rojo</item>
+        <item name="android:colorPrimaryDark">@color/rojo</item>
+        <item name="android:colorAccent">@color/rojo</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Rosa" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/rosa</item>
+        <item name="colorPrimarioTexto">@color/rosa_texto</item>
+        <item name="colorPrimarioClaro">@color/rosa_claro</item>
+        <item name="colorPrimarioSuave">@color/rosa_suave</item>
+        <item name="android:colorPrimary">@color/rosa</item>
+        <item name="android:colorPrimaryDark">@color/rosa</item>
+        <item name="android:colorAccent">@color/rosa</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Turquesa" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/turquesa</item>
+        <item name="colorPrimarioTexto">@color/turquesa_texto</item>
+        <item name="colorPrimarioClaro">@color/turquesa_claro</item>
+        <item name="colorPrimarioSuave">@color/turquesa_suave</item>
+        <item name="android:colorPrimary">@color/turquesa</item>
+        <item name="android:colorPrimaryDark">@color/turquesa</item>
+        <item name="android:colorAccent">@color/turquesa</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Lima" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/lima</item>
+        <item name="colorPrimarioTexto">@color/lima_texto</item>
+        <item name="colorPrimarioClaro">@color/lima_claro</item>
+        <item name="colorPrimarioSuave">@color/lima_suave</item>
+        <item name="android:colorPrimary">@color/lima</item>
+        <item name="android:colorPrimaryDark">@color/lima</item>
+        <item name="android:colorAccent">@color/lima</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Dorado" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/dorado</item>
+        <item name="colorPrimarioTexto">@color/dorado_texto</item>
+        <item name="colorPrimarioClaro">@color/dorado_claro</item>
+        <item name="colorPrimarioSuave">@color/dorado_suave</item>
+        <item name="android:colorPrimary">@color/dorado</item>
+        <item name="android:colorPrimaryDark">@color/dorado</item>
+        <item name="android:colorAccent">@color/dorado</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Grafito" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/grafito</item>
+        <item name="colorPrimarioTexto">@color/grafito_texto</item>
+        <item name="colorPrimarioClaro">@color/grafito_claro</item>
+        <item name="colorPrimarioSuave">@color/grafito_suave</item>
+        <item name="android:colorPrimary">@color/grafito</item>
+        <item name="android:colorPrimaryDark">@color/grafito</item>
+        <item name="android:colorAccent">@color/grafito</item>
+    </style>
+
+    <style name="DialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+
+</resources>
+

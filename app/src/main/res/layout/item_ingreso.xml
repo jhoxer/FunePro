@@ -1,0 +1,88 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+    android:foreground="@drawable/ripple_tarjeta"
+    android:orientation="vertical"
+    android:padding="@dimen/espacio_16">
+
+    <View
+        android:layout_width="@dimen/ancho_accent"
+        android:layout_height="@dimen/grosor_accent"
+        android:layout_marginBottom="@dimen/espacio_8"
+        android:background="@drawable/bg_accent" />
+
+    <TextView
+        android:id="@+id/texto_nombre"
+        style="@style/Texto.Cuerpo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/texto_16"
+        android:textStyle="bold"
+        tools:text="Nombre del fallecido" />
+
+    <TextView
+        android:id="@+id/texto_meta"
+        style="@style/Texto.Subtitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_4"
+        android:textSize="@dimen/texto_12"
+        tools:text="Funeraria · Tipo · Fecha" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/texto_monto"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="80dp"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_16"
+            android:textStyle="bold"
+            tools:text="0.00" />
+
+        <TextView
+            android:id="@+id/texto_estado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_exito"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:paddingStart="@dimen/espacio_12"
+            android:paddingTop="@dimen/espacio_4"
+            android:paddingEnd="@dimen/espacio_12"
+            android:paddingBottom="@dimen/espacio_4"
+            android:text="@string/pagado"
+            android:textColor="@color/exito"
+            android:textSize="@dimen/texto_12"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btn_cobrar"
+        style="@style/Boton.Primario"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/tamano_tacto"
+        android:layout_gravity="end"
+        android:layout_marginTop="@dimen/espacio_12"
+        android:foreground="@drawable/ripple_pildora"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="@dimen/espacio_24"
+        android:paddingEnd="@dimen/espacio_24"
+        android:text="@string/cobrar"
+        android:textSize="@dimen/texto_14"
+        android:textStyle="bold" />
+</LinearLayout>
+

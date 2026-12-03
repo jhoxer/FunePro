@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_fondo_dialogo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <Button
+            android:id="@+id/btn_volver_datos"
+            android:layout_width="@dimen/tamano_tacto"
+            android:layout_height="@dimen/tamano_tacto"
+            android:background="@drawable/bg_pill"
+            android:contentDescription="@string/volver_ajustes"
+            android:drawableStart="@drawable/ic_chevron_izquierda"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_12"
+            android:paddingEnd="@dimen/espacio_12"
+            android:stateListAnimator="@null" />
+
+        <TextView
+            style="@style/Texto.Titulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:text="@string/datos_titulo" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:text="@string/ayuda_restaurar"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/espacio_16">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_respaldo"
+                android:tint="?attr/colorPrimarioTexto" />
+
+            <TextView
+                android:id="@+id/txt_ultimo_respaldo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_12"
+                android:textColor="@color/secundario"
+                android:textSize="@dimen/texto_12" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_ajuste_respaldar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_exportar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/respaldar_ahora"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_exportar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_exportar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/exportar_csv_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_importar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_importar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/importar_csv_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_importar_json"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_importar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/importar_json_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_restaurar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_restaurar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/restaurar_respaldo_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_reporte"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_reporte"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/reporte_mensual_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_errores"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_error"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/ver_registro_errores"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+    </LinearLayout>
+</ScrollView>
+

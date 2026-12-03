@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_primario"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_20">
+
+            <View
+                android:layout_width="@dimen/ancho_accent"
+                android:layout_height="@dimen/grosor_accent"
+                android:layout_marginBottom="@dimen/espacio_12"
+                android:background="@drawable/bg_accent_claro" />
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/por_cobrar"
+                android:textColor="@color/en_primario" />
+
+            <TextView
+                android:id="@+id/total_cobros_pendientes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:text="0.00"
+                android:textColor="@color/en_primario"
+                android:textSize="@dimen/texto_28"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cantidad_pendientes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:text="0 servicios pendientes"
+                android:textColor="@color/en_primario"
+                android:textSize="@dimen/texto_12" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:layout_weight="1">
+
+            <ListView
+                android:id="@+id/lista_cobros"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="@dimen/espacio_16"
+                android:paddingTop="@dimen/espacio_4"
+                android:paddingBottom="@dimen/espacio_12"
+                android:scrollbars="none"
+                android:overScrollMode="never" />
+
+            <include
+                android:id="@+id/vacio_cobros"
+                layout="@layout/view_vacio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>
+

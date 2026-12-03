@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/espacio_8"
+    android:paddingBottom="@dimen/espacio_8">
+
+    <TextView
+        android:id="@+id/actividad_inicial"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_circulo_suave"
+        android:gravity="center"
+        android:text="N"
+        android:textColor="?attr/colorPrimarioTexto"
+        android:textSize="@dimen/texto_16"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_12"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/actividad_nombre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/actividad_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_8"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/actividad_estado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_exito"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:paddingStart="@dimen/espacio_8"
+            android:paddingTop="@dimen/espacio_4"
+            android:paddingEnd="@dimen/espacio_8"
+            android:paddingBottom="@dimen/espacio_4"
+            android:text="@string/pagado"
+            android:textColor="@color/exito"
+            android:textSize="@dimen/texto_12" />
+
+        <Button
+            android:id="@+id/actividad_cobrar"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:background="@drawable/bg_boton_secundario"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="@dimen/espacio_12"
+            android:paddingEnd="@dimen/espacio_12"
+            android:stateListAnimator="@null"
+            android:text="@string/cobrar"
+            android:textAllCaps="false"
+            android:textColor="@color/estado_texto_secundario"
+            android:textSize="@dimen/texto_12" />
+    </LinearLayout>
+</LinearLayout>
+

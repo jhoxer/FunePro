@@ -1,0 +1,10 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/texto_encabezado"
+    style="@style/Texto.Seccion"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/espacio_16"
+    android:paddingTop="@dimen/espacio_16"
+    android:paddingEnd="@dimen/espacio_16"
+    android:paddingBottom="0dp" />
+

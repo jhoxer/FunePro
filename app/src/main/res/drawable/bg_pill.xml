@@ -1,0 +1,30 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/desactivado" />
+            <corners android:radius="@dimen/radio_pastilla" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimarioSuave" />
+            <stroke android:width="1dp" android:color="?attr/colorPrimario" />
+            <corners android:radius="@dimen/radio_pastilla" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/superficie_suave" />
+            <stroke android:width="2dp" android:color="?attr/colorPrimario" />
+            <corners android:radius="@dimen/radio_pastilla" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/superficie_suave" />
+            <stroke android:width="1dp" android:color="@color/borde" />
+            <corners android:radius="@dimen/radio_pastilla" />
+        </shape>
+    </item>
+</selector>
+

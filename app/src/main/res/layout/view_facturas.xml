@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_primario"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_20">
+
+            <View
+                android:layout_width="@dimen/ancho_accent"
+                android:layout_height="@dimen/grosor_accent"
+                android:layout_marginBottom="@dimen/espacio_12"
+                android:background="@drawable/bg_accent_claro" />
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/facturas_titulo"
+                android:textColor="?attr/colorPrimarioTexto" />
+
+            <TextView
+                android:id="@+id/cantidad_facturas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:text="0 facturas"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_28"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_adjuntar_factura"
+                style="@style/Boton.Secundario"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/facturas_agregar"
+                android:contentDescription="@string/adjuntar_factura" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:id="@+id/contenedor_facturas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/espacio_12" />
+
+            <LinearLayout
+                android:id="@+id/vacio_facturas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_24"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_circulo_suave"
+                    android:elevation="@dimen/elevacion_4"
+                    android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+                    android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+                    android:src="@drawable/ic_baseline_insert_drive_file_24"
+                    android:contentDescription="@string/facturas_vacio"
+                     />
+
+                <TextView
+                    style="@style/Texto.Subtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_8"
+                    android:text="@string/facturas_vacio"
+                    android:textColor="@color/secundario" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>
+

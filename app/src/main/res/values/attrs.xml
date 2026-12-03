@@ -1,0 +1,11 @@
+<resources>
+    <attr name="colorPrimario" format="color" />
+    <attr name="colorPrimarioClaro" format="color" />
+    <attr name="colorPrimarioSuave" format="color" />
+    <attr name="colorPrimarioTexto" format="color" />
+
+    <declare-styleable name="CampoTasaFune">
+        <attr name="etiqueta" format="string" />
+    </declare-styleable>
+</resources>
+

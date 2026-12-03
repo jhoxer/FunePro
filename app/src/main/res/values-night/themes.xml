@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.IngresosFunerarios" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="colorPrimario">@color/primario</item>
+        <item name="colorPrimarioTexto">@color/primario_texto</item>
+        <item name="colorPrimarioClaro">@color/primario_claro</item>
+        <item name="colorPrimarioSuave">@color/primario_suave</item>
+        <item name="android:colorPrimary">@color/primario</item>
+        <item name="android:colorPrimaryDark">@color/primario</item>
+        <item name="android:colorAccent">@color/primario</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/secundario</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:navigationBarColor">@color/nav</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios</item>
+        <item name="android:dialogTheme">@style/Theme.DialogoFunerarios</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="colorPrimario">@color/primario</item>
+        <item name="colorPrimarioTexto">@color/primario_texto</item>
+        <item name="colorPrimarioClaro">@color/primario_claro</item>
+        <item name="colorPrimarioSuave">@color/primario_suave</item>
+        <item name="android:colorPrimary">@color/primario</item>
+        <item name="android:colorPrimaryDark">@color/primario</item>
+        <item name="android:colorAccent">@color/primario</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.65</item>
+        <item name="android:buttonBarButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/Boton.BarraDialogo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/secundario</item>
+        <item name="android:windowAnimationStyle">@style/DialogAnimation</item>
+    </style>
+
+</resources>
+

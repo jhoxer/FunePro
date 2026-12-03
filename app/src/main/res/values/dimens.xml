@@ -1,0 +1,46 @@
+<resources>
+    <dimen name="espacio_2">2dp</dimen>
+    <dimen name="espacio_4">4dp</dimen>
+    <dimen name="espacio_8">8dp</dimen>
+    <dimen name="espacio_12">12dp</dimen>
+    <dimen name="espacio_14">12dp</dimen>
+    <dimen name="espacio_16">16dp</dimen>
+    <dimen name="espacio_20">20dp</dimen>
+    <dimen name="espacio_24">24dp</dimen>
+    <dimen name="espacio_32">32dp</dimen>
+
+    <dimen name="texto_12">12sp</dimen>
+    <dimen name="texto_13">13sp</dimen>
+    <dimen name="texto_14">14sp</dimen>
+    <dimen name="texto_16">16sp</dimen>
+    <dimen name="texto_18">18sp</dimen>
+    <dimen name="texto_20">20sp</dimen>
+    <dimen name="texto_28">28sp</dimen>
+    <dimen name="texto_34">34sp</dimen>
+
+    <dimen name="radio_input">12dp</dimen>
+    <dimen name="radio_tarjeta">24dp</dimen>
+    <dimen name="radio_fila_ajuste">18dp</dimen>
+    <dimen name="altura_swatch">72dp</dimen>
+    <dimen name="radio_pastilla">999dp</dimen>
+    <dimen name="radio_barra">8dp</dimen>
+    <dimen name="elevacion_4">4dp</dimen>
+    <dimen name="elevacion_8">8dp</dimen>
+    <dimen name="tamano_tacto">48dp</dimen>
+    <dimen name="tamano_fila">64dp</dimen>
+    <dimen name="margen_barra">100dp</dimen>
+    <dimen name="ancho_accent">38dp</dimen>
+    <dimen name="grosor_accent">3dp</dimen>
+    <dimen name="altura_notas">84dp</dimen>
+    <dimen name="tamano_vacio">96dp</dimen>
+    <dimen name="icono_vacio">48dp</dimen>
+
+    <dimen name="radio_chip_tasa">6dp</dimen>
+    <dimen name="altura_chip_tasa">30dp</dimen>
+    <dimen name="altura_campo_tasa">72dp</dimen>
+    <dimen name="radio_campo_tasa">4dp</dimen>
+    <dimen name="tamano_icono_calculadora">18dp</dimen>
+    <dimen name="tamano_icono_copiar">14dp</dimen>
+    <dimen name="separacion_chips_tasa">6dp</dimen>
+</resources>
+

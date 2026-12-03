@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_fondo_dialogo"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:padding="@dimen/espacio_16">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_tarjeta_ajuste"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <View
+            android:layout_width="@dimen/ancho_accent"
+            android:layout_height="@dimen/grosor_accent"
+            android:layout_marginBottom="@dimen/espacio_12"
+            android:background="@drawable/bg_accent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="@dimen/tamano_tacto"
+                android:layout_height="@dimen/tamano_tacto"
+                android:background="@drawable/bg_chip_estadistica">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_dinero"
+                    android:tint="?attr/colorPrimarioTexto" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/abono_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_16"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/abono_pendiente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_4"
+                    android:textColor="@color/peligro"
+                    android:textSize="@dimen/texto_13"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@color/borde" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:text="@string/monto_abono"
+            android:textColor="?attr/colorPrimarioTexto"
+            android:textSize="@dimen/texto_12"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/campo_monto_abono"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:background="@drawable/bg_input"
+            android:hint="@string/monto_abono"
+            android:inputType="numberDecimal"
+            android:textSize="@dimen/texto_16"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:textColor="@color/texto" />
+
+    </LinearLayout>
+</LinearLayout>
+

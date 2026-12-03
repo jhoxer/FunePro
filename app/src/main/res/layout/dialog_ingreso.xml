@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_fondo_dialogo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <LinearLayout
+            android:id="@+id/contenedor_errores"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/espacio_12"
+            android:background="@drawable/bg_banner_error"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/espacio_12"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_error"
+                android:tint="@color/peligro" />
+
+            <TextView
+                android:id="@+id/txt_error_resumen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_8"
+                android:textColor="@color/peligro"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_chip_estadistica">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_fallecido"
+                        android:tint="?attr/colorPrimarioTexto" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Texto.Seccion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:text="@string/seccion_fallecido" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/nombre_fallecido"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/campo_nombre"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:hint="@string/nombre_fallecido"
+                android:inputType="textCapWords"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16"
+                android:textColor="@color/texto" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_12"
+                android:text="@string/telefono"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/campo_telefono"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:hint="@string/telefono"
+                android:inputType="phone"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16"
+                android:textColor="@color/texto" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_chip_estadistica">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_servicio"
+                        android:tint="?attr/colorPrimarioTexto" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Texto.Seccion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:text="@string/seccion_servicio" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/empresa"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <AutoCompleteTextView
+                android:id="@+id/campo_empresa"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:hint="@string/empresa"
+                android:inputType="textCapWords"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16"
+                android:textColor="@color/texto" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/tipo_servicio"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/grupo_tipo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_preservacion"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="@string/preservacion"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+
+                <RadioButton
+                    android:id="@+id/radio_traslado"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_weight="1"
+                    android:text="@string/traslado"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/fecha_hora"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/campo_fecha"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input"
+                    android:focusable="false"
+                    android:hint="@string/fecha"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:textColor="@color/texto" />
+
+                <Button
+                    android:id="@+id/btn_hora"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input"
+                    android:minWidth="0dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/sin_hora"
+                    android:textAllCaps="false"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/mas_detalles"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/detalle_preservacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:orientation="vertical">
+
+                <AutoCompleteTextView
+                    android:id="@+id/campo_preservacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/tipo_preservacion"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:textColor="@color/texto" />
+
+                <EditText
+                    android:id="@+id/campo_tanatologo"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_marginTop="@dimen/espacio_12"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/tanatologo"
+                    android:inputType="textCapWords"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:textColor="@color/texto" />
+
+                <CheckBox
+                    android:id="@+id/check_reconstruccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:text="@string/reconstruccion"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+
+                <CheckBox
+                    android:id="@+id/check_protesis"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:text="@string/retiro_protesis"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/detalle_traslado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/campo_pickup"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/punto_recogida"
+                    android:inputType="textCapWords"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:textColor="@color/texto" />
+
+                <EditText
+                    android:id="@+id/campo_destino"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_marginTop="@dimen/espacio_12"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/destino_final"
+                    android:inputType="textCapWords"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:textColor="@color/texto" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_chip_estadistica">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_cobro"
+                        android:tint="?attr/colorPrimarioTexto" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Texto.Seccion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:text="@string/seccion_cobro" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/monto"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/campo_monto"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:hint="@string/monto"
+                android:inputType="numberDecimal"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16"
+                android:textColor="@color/texto" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/estado_pago"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_pagado"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_estado_pago"
+                    android:foreground="@drawable/ripple_pildora"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/pagado"
+                    android:textAllCaps="false"
+                    android:textColor="@color/secundario"
+                    android:textSize="@dimen/texto_14" />
+
+                <Button
+                    android:id="@+id/btn_pendiente"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_estado_pago"
+                    android:foreground="@drawable/ripple_pildora"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/pendiente"
+                    android:textAllCaps="false"
+                    android:textColor="@color/secundario"
+                    android:textSize="@dimen/texto_14" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/tamano_tacto"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:background="@drawable/bg_chip_estadistica">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_notas"
+                        android:tint="?attr/colorPrimarioTexto" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Texto.Seccion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_12"
+                    android:text="@string/seccion_notas" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/campo_notas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:background="@drawable/bg_input"
+                android:gravity="top|start"
+                android:hint="@string/notas"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="3"
+                android:minHeight="@dimen/altura_notas"
+                android:padding="@dimen/espacio_16"
+                android:textColor="@color/texto" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+

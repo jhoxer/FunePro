@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:centerX="0.2"
+        android:centerY="0.1"
+        android:endColor="?attr/colorPrimarioClaro"
+        android:startColor="?attr/colorPrimario"
+        android:type="linear" />
+    <stroke android:width="1dp" android:color="@color/borde_claro" />
+    <corners android:radius="@dimen/radio_tarjeta" />
+</shape>
+

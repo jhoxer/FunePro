@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_fondo_dialogo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filtro_estado_titulo" />
+
+            <Spinner
+                android:id="@+id/filtro_estado"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:background="@drawable/bg_input"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/tipo_servicio"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/filtro_tipo"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_16"
+                android:text="@string/filtro_empresa_titulo"
+                android:textColor="?attr/colorPrimarioTexto"
+                android:textSize="@dimen/texto_12"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/filtro_empresa"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_4"
+                android:background="@drawable/bg_input"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filtro_rango_titulo" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/filtro_desde"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/desde"
+                    android:inputType="none"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:singleLine="true"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+
+                <EditText
+                    android:id="@+id/filtro_hasta"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tamano_tacto"
+                    android:layout_marginStart="@dimen/espacio_8"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/hasta"
+                    android:inputType="none"
+                    android:paddingStart="@dimen/espacio_16"
+                    android:paddingEnd="@dimen/espacio_16"
+                    android:singleLine="true"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/texto_14" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ordenar_por" />
+
+            <Spinner
+                android:id="@+id/filtro_orden"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginTop="@dimen/espacio_8"
+                android:background="@drawable/bg_input"
+                android:paddingStart="@dimen/espacio_16"
+                android:paddingEnd="@dimen/espacio_16" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+

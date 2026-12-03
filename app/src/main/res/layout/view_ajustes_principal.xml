@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_fondo_dialogo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_16">
+
+        <TextView
+            style="@style/Texto.Titulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ajustes" />
+
+        <TextView
+            style="@style/Texto.Subtitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:text="@string/elige_una_seccion" />
+
+        <Button
+            android:id="@+id/btn_seccion_apariencia"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_fila"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_paleta"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/apariencia_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_seccion_general"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_fila"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_general"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/general_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_seccion_datos"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_fila"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_datos"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:elevation="@dimen/elevacion_4"
+            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
+            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/datos_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/txt_version_ajustes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+    </LinearLayout>
+</ScrollView>
+
