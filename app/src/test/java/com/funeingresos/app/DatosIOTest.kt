@@ -1,6 +1,7 @@
 package com.funeingresos.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -147,6 +148,39 @@ class DatosIOTest {
         assertEquals(12.5, DatosIO.parseMonto("12,5"), 0.001)
         assertEquals(12.5, DatosIO.parseMonto(" 12.5 "), 0.001)
         assertEquals(0.0, DatosIO.parseMonto("abc"), 0.001)
+    }
+
+    @Test
+    fun facturasCsvIdaYVuelta() {
+        val facturas = listOf(
+            Factura(
+                id = 1,
+                uri = "content://doc/1",
+                nombre = "Factura, \"especial\"",
+                tipo = "application/pdf",
+                creado = 1000L
+            ),
+            Factura(
+                id = 2,
+                uri = "content://doc/2",
+                nombre = "foto.png",
+                tipo = "image/png",
+                creado = 2000L
+            )
+        )
+        val csv = DatosIO.construirCsvFacturas(facturas)
+        assertTrue(DatosIO.cabeceraFacturasValida(csv))
+        assertEquals(facturas, DatosIO.parsearCsvFacturas(csv))
+    }
+
+    @Test
+    fun cabeceraFacturasNoConfundeConIngresos() {
+        assertFalse(
+            DatosIO.cabeceraFacturasValida(
+                "id,nombre,empresa,tipo,fecha,monto,abonado,notas"
+            )
+        )
+        assertTrue(DatosIO.cabeceraFacturasValida("id,uri,nombre,tipo,creado"))
     }
 }
 

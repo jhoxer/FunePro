@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.32 (code 65) — Facturas sueltas y respaldo propio
+- Al adjuntar una factura ya no se elige un servicio: el botón abre directamente el selector de archivo y la factura queda en la lista general.
+- Las facturas se guardan en una tabla propia (imagen/PDF, nombre, tipo y fecha) y se muestran con su fecha de alta, sin etiqueta "De: servicio".
+- Respaldo e importación de facturas: se genera `FunePro-facturas-AAAAMMDD.csv` junto al respaldo diario (rotación de 14) y se puede importar desde Ajustes → Datos → Importar CSV.
+- La restauración interna ("Restaurar respaldo") recupera también las facturas.
+- Migración automática: cualquier adjunto antiguo guardado en un servicio pasa a la lista general.
+
 ## 1.5.31 (code 64) — Facturas corregidas y reactivadas
 - Corregido el cierre inesperado al abrir Facturas: el `ScrollView` tenía dos hijos directos; ahora el contenido va dentro de un contenedor único.
 - Pestaña Facturas reactivada: adjuntar imágenes o PDF a un servicio, vista previa dentro de la app, apertura externa y eliminación con liberación del permiso.

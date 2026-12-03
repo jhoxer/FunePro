@@ -86,7 +86,6 @@ class MainActivity : Activity() {
     private var actualizarServicios: (() -> Unit)? = null
     private var actualizarCobros: (() -> Unit)? = null
     private var actualizarFacturas: (() -> Unit)? = null
-    private var ingresoFacturaDestino: Ingreso? = null
 
     private val tipos by lazy { resources.getStringArray(R.array.tipos_servicio) }
     private val tiposFiltro by lazy {
@@ -294,8 +293,7 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, datos)
         if (requestCode == CODIGO_FACTURA) {
             val uri = datos?.data
-            val ingreso = ingresoFacturaDestino
-            if (resultCode == Activity.RESULT_OK && uri != null && ingreso != null) {
+            if (resultCode == Activity.RESULT_OK && uri != null) {
                 val tipo = contentResolver.getType(uri).orEmpty()
                 if (!tipo.startsWith("image/") && tipo != "application/pdf") {
                     avisar(getString(R.string.factura_tipo_invalido))
@@ -306,17 +304,21 @@ class MainActivity : Activity() {
                         uri,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION
                     )
-                    val actuales = facturasDe(ingreso).toMutableList()
-                    if (actuales.any { it == uri.toString() }) {
+                    val actuales = base.facturas()
+                    if (actuales.any { it.uri == uri.toString() }) {
                         avisar(getString(R.string.factura_error))
                         return
                     }
-                    actuales.add(uri.toString())
-                    val actualizado = ingreso.copy(fotos = actuales.joinToString("|"))
                     prepararRespaldo()
-                    base.actualizar(actualizado)
+                    base.insertarFactura(
+                        Factura(
+                            uri = uri.toString(),
+                            nombre = nombreFactura(uri, actuales.size),
+                            tipo = tipo,
+                            creado = System.currentTimeMillis()
+                        )
+                    )
                     respaldarAutomatico()
-                    ingresoFacturaDestino = null
                     actualizarFacturas?.invoke()
                     avisar(getString(R.string.factura_agregada))
                 } catch (_: Exception) {
@@ -341,6 +343,15 @@ class MainActivity : Activity() {
             }
             val texto = contenido.trim()
             val esJson = texto.startsWith("{") || texto.startsWith("[")
+            if (!esJson && DatosIO.cabeceraFacturasValida(texto)) {
+                val facturas = DatosIO.parsearCsvFacturas(contenido)
+                if (facturas.isEmpty()) {
+                    avisar(getString(R.string.formato_no_valido))
+                } else {
+                    confirmarReemplazoFacturas(facturas)
+                }
+                return
+            }
             if (!esJson && !cabeceraCsvValida(texto)) {
                 avisar(getString(R.string.formato_no_valido))
                 return
@@ -864,83 +875,63 @@ class MainActivity : Activity() {
         return String.format(Locale.getDefault(), "%03d", numero)
     }
 
-    private fun facturasDe(ingreso: Ingreso): List<String> =
-        ingreso.fotos.split("|").filter { it.isNotBlank() }
-
     private fun nombreFactura(uri: android.net.Uri, indice: Int): String =
         uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
             ?: getString(R.string.factura_nombre, indice + 1)
 
     private fun configurarFacturas(vista: View) {
         vista.findViewById<Button>(R.id.btn_adjuntar_factura).setOnClickListener {
-            elegirServicioParaFactura()
+            abrirSelectorFactura()
         }
-        val actualizar: () -> Unit = {
-            val ingresos = base.todos()
-            renderFacturas(vista, ingresos)
-        }
+        val actualizar: () -> Unit = { renderFacturas(vista) }
         actualizarFacturas = actualizar
         actualizar()
     }
 
-    private fun elegirServicioParaFactura() {
-        val ingresos = base.todos().sortedByDescending { it.id }
-        if (ingresos.isEmpty()) {
-            avisar(getString(R.string.facturas_sin_servicios))
-            return
+    private fun abrirSelectorFactura() {
+        val intencion = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            )
         }
-        val etiquetas = ingresos.map { ingreso ->
-            val nombre = ingreso.nombre.ifBlank {
-                ingreso.empresa.ifBlank {
-                    ingreso.tipo.ifBlank { getString(R.string.facturas_sin_nombre) }
-                }
-            }
-            "$nombre · ${ingreso.fecha}"
-        }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.facturas_elegir_servicio)
-            .setItems(etiquetas) { _, indice ->
-                val ingreso = ingresos[indice]
-                ingresoFacturaDestino = ingreso
-                val intencion = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    type = "*/*"
-                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    addFlags(
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-                    )
-                }
-                try {
-                    startActivityForResult(intencion, CODIGO_FACTURA)
-                } catch (_: android.content.ActivityNotFoundException) {
-                    ingresoFacturaDestino = null
-                    avisar(getString(R.string.factura_error))
-                }
-            }
-            .setNegativeButton(R.string.cancelar, null)
-            .show()
+        try {
+            startActivityForResult(intencion, CODIGO_FACTURA)
+        } catch (_: android.content.ActivityNotFoundException) {
+            avisar(getString(R.string.factura_error))
+        }
     }
 
-    private fun renderFacturas(vista: View, ingresos: List<Ingreso>) {
+    private fun renderFacturas(vista: View) {
         val contenedor = vista.findViewById<LinearLayout>(R.id.contenedor_facturas)
         val vacio = vista.findViewById<LinearLayout>(R.id.vacio_facturas)
         val titulo = vista.findViewById<TextView>(R.id.cantidad_facturas)
         contenedor.removeAllViews()
-        val pares = ingresos.flatMap { ingreso ->
-            facturasDe(ingreso).map { guardado -> ingreso to guardado }
-        }
-        titulo.text = resources.getQuantityString(R.plurals.facturas_cantidad, pares.size, pares.size)
-        if (pares.isEmpty()) {
+        val facturas = base.facturas()
+        titulo.text = resources.getQuantityString(
+            R.plurals.facturas_cantidad,
+            facturas.size,
+            facturas.size
+        )
+        if (facturas.isEmpty()) {
             vacio.visibility = View.VISIBLE
             return
         }
         vacio.visibility = View.GONE
-        pares.forEach { (ingreso, guardado) ->
-            val uri = android.net.Uri.parse(guardado)
-            val tipo = try { contentResolver.getType(uri) } catch (_: Exception) { null }
+        facturas.forEachIndexed { indice, factura ->
+            val uri = android.net.Uri.parse(factura.uri)
+            val tipo = factura.tipo.ifBlank {
+                try {
+                    contentResolver.getType(uri).orEmpty()
+                } catch (_: Exception) {
+                    ""
+                }
+            }
             val esPdf = tipo == "application/pdf"
-            val esImagen = tipo?.startsWith("image/") == true
+            val esImagen = tipo.startsWith("image/")
             val tarjeta = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(8), dp(12), dp(8), dp(12))
@@ -963,7 +954,7 @@ class MainActivity : Activity() {
                 }
             }
             val nombre = TextView(this).apply {
-                text = nombreFactura(uri, contenedor.childCount)
+                text = factura.nombre.ifBlank { nombreFactura(uri, indice) }
                 setTextColor(getColor(R.color.texto))
                 textSize = 14f
                 maxLines = 1
@@ -987,7 +978,7 @@ class MainActivity : Activity() {
                 ).apply { setMargins(dp(8), 0, 0, 0) }
                 setOnClickListener {
                     try {
-                        mostrarVistaPreviaFactura(guardado)
+                        mostrarVistaPreviaFactura(factura.uri)
                     } catch (e: Exception) {
                         avisar(getString(R.string.factura_error))
                     }
@@ -1009,10 +1000,8 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { setMargins(dp(8), 0, 0, 0) }
                 setOnClickListener {
-                    val restantes = facturasDe(ingreso).filter { it != guardado }
-                    val actualizado = ingreso.copy(fotos = restantes.joinToString("|"))
                     prepararRespaldo()
-                    base.actualizar(actualizado)
+                    base.eliminarFactura(factura.id)
                     respaldarAutomatico()
                     try {
                         contentResolver.releasePersistableUriPermission(
@@ -1021,9 +1010,7 @@ class MainActivity : Activity() {
                         )
                     } catch (_: Exception) {
                     }
-                    renderFacturas(vista, ingresos.map {
-                        if (it.id == actualizado.id) actualizado else it
-                    })
+                    renderFacturas(vista)
                     avisar(getString(R.string.factura_quitada))
                 }
             }
@@ -1032,13 +1019,16 @@ class MainActivity : Activity() {
             fila.addView(botonAbrir)
             fila.addView(botonQuitar)
             tarjeta.addView(fila)
-            val servicio = TextView(this).apply {
-                val nombreServicio = ingreso.nombre.ifBlank {
-                    ingreso.empresa.ifBlank {
-                        ingreso.tipo.ifBlank { getString(R.string.facturas_sin_nombre) }
-                    }
+            val detalle = TextView(this).apply {
+                text = if (factura.creado > 0L) {
+                    getString(
+                        R.string.factura_fecha,
+                        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                            .format(Date(factura.creado))
+                    )
+                } else {
+                    ""
                 }
-                text = getString(R.string.facturas_de, nombreServicio)
                 setTextColor(getColor(R.color.secundario))
                 textSize = 12f
                 maxLines = 1
@@ -1048,11 +1038,11 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { topMargin = dp(4) }
             }
-            tarjeta.addView(servicio)
+            tarjeta.addView(detalle)
             tarjeta.alpha = 0f
             tarjeta.animate().alpha(1f).setDuration(150).start()
             contenedor.addView(tarjeta)
-            if (contenedor.childCount < pares.size) {
+            if (indice < facturas.size - 1) {
                 val separador = View(this).apply {
                     setBackgroundColor(getColor(R.color.secundario))
                     alpha = 0.15f
@@ -2407,6 +2397,11 @@ class MainActivity : Activity() {
         if (!anterior.exists()) {
             File(filesDir, Respaldos.ARCHIVO).copyTo(anterior, overwrite = true)
         }
+        val facturas = File(filesDir, Respaldos.FACTURAS)
+        val anteriorFacturas = File(filesDir, Respaldos.FACTURAS_ANTERIOR)
+        if (!anteriorFacturas.exists() && facturas.exists()) {
+            facturas.copyTo(anteriorFacturas, overwrite = true)
+        }
         exportarRespaldoExterno()
     }
 
@@ -2443,13 +2438,22 @@ class MainActivity : Activity() {
         if (meta.exists()) {
             meta.copyTo(File(filesDir, Respaldos.META_ANTERIOR), overwrite = true)
         }
+        val facturas = File(filesDir, Respaldos.FACTURAS)
+        if (facturas.exists()) {
+            facturas.copyTo(File(filesDir, Respaldos.FACTURAS_ANTERIOR), overwrite = true)
+        }
         respaldarAutomatico()
     }
 
     private fun respaldarAutomatico() {
         try {
             val datos = base.todos()
+            val facturas = base.facturas()
             File(filesDir, Respaldos.ARCHIVO).writeText(construirCsv(datos), Charsets.UTF_8)
+            File(filesDir, Respaldos.FACTURAS).writeText(
+                DatosIO.construirCsvFacturas(facturas),
+                Charsets.UTF_8
+            )
             val meta = JSONObject().apply {
                 put("version", 1)
                 put("app_version", versionActual())
@@ -2464,13 +2468,18 @@ class MainActivity : Activity() {
     }
 
     private fun exportarRespaldoExterno() {
+        exportarArchivoExterno(Respaldos.ARCHIVO, "FunePro-respaldo-")
+        exportarArchivoExterno(Respaldos.FACTURAS, "FunePro-facturas-")
+    }
+
+    private fun exportarArchivoExterno(archivo: String, prefijo: String) {
         try {
-            val origen = File(filesDir, Respaldos.ARCHIVO)
+            val origen = File(filesDir, archivo)
             if (!origen.exists()) return
             val contenido = origen.readText(Charsets.UTF_8)
             val registros = contenido.lineSequence().count { it.isNotBlank() } - 1
             if (registros <= 0) return
-            val nombre = "FunePro-respaldo-" +
+            val nombre = prefijo +
                 SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) + ".csv"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
@@ -2507,14 +2516,14 @@ class MainActivity : Activity() {
                         null
                     )
                 }
-                rotarRespaldosExternos(coleccion)
+                rotarRespaldosExternos(coleccion, prefijo)
             } else {
                 val directorio = Environment.getExternalStoragePublicDirectory(
                     Environment.DIRECTORY_DOWNLOADS
                 )
                 directorio.mkdirs()
                 File(directorio, nombre).writeText(contenido, Charsets.UTF_8)
-                directorio.listFiles { archivo -> archivo.name.startsWith("FunePro-respaldo-") }
+                directorio.listFiles { candidato -> candidato.name.startsWith(prefijo) }
                     ?.sortedByDescending { it.name }
                     ?.drop(14)
                     ?.forEach { it.delete() }
@@ -2524,14 +2533,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun rotarRespaldosExternos(coleccion: Uri) {
+    private fun rotarRespaldosExternos(coleccion: Uri, prefijo: String) {
         try {
             val ids = mutableListOf<Long>()
             contentResolver.query(
                 coleccion,
                 arrayOf(MediaStore.Downloads._ID),
                 "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?",
-                arrayOf("FunePro-respaldo-%"),
+                arrayOf("$prefijo%"),
                 "${MediaStore.Downloads.DISPLAY_NAME} DESC"
             )?.use { cursor ->
                 while (cursor.moveToNext()) ids.add(cursor.getLong(0))
@@ -2683,10 +2692,36 @@ class MainActivity : Activity() {
         startActivityForResult(intencion, CODIGO_IMPORTAR)
     }
 
+    private fun confirmarReemplazoFacturas(facturas: List<Factura>) {
+        AlertDialog.Builder(this)
+            .setTitle(
+                getString(
+                    R.string.confirmar_reemplazo,
+                    getString(R.string.accion_importar_facturas)
+                )
+            )
+            .setMessage(getString(R.string.confirmar_reemplazo_facturas, facturas.size))
+            .setNegativeButton(R.string.cancelar, null)
+            .setPositiveButton(R.string.reemplazar) { _, _ ->
+                try {
+                    prepararRespaldo()
+                    base.reemplazarFacturas(facturas)
+                    respaldarAutomatico()
+                    actualizarFacturas?.invoke()
+                    avisar(getString(R.string.facturas_importadas))
+                } catch (e: Exception) {
+                    RegistroErrores.registrar(this, e, "confirmarReemplazoFacturas")
+                    avisar(getString(R.string.error_importar))
+                }
+            }
+            .show()
+    }
+
     private fun confirmarReemplazo(
         ingresos: List<Ingreso>,
         accion: String,
-        detalle: String? = null
+        detalle: String? = null,
+        restaurarFacturas: Boolean = false
     ) {
         val preparados = ingresos.mapIndexed { indice, ingreso ->
             ingreso.copy(id = indice + 1L)
@@ -2712,8 +2747,24 @@ class MainActivity : Activity() {
             .setNegativeButton(R.string.cancelar, null)
             .setPositiveButton(R.string.reemplazar) { _, _ ->
                 try {
+                    val facturasRespaldo = if (restaurarFacturas) {
+                        val archivoFacturas = File(filesDir, Respaldos.FACTURAS_ANTERIOR)
+                        if (archivoFacturas.exists()) {
+                            val contenidoFacturas = archivoFacturas.readText(Charsets.UTF_8)
+                            if (DatosIO.cabeceraFacturasValida(contenidoFacturas)) {
+                                DatosIO.parsearCsvFacturas(contenidoFacturas)
+                            } else {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+                    } else {
+                        null
+                    }
                     prepararRespaldo()
                     base.reemplazarTodo(preparados)
+                    facturasRespaldo?.let { base.reemplazarFacturas(it) }
                     respaldarAutomatico()
                     mostrarPantalla(pantalla)
                     avisar(getString(R.string.datos_reemplazados))
@@ -2773,7 +2824,8 @@ class MainActivity : Activity() {
             confirmarReemplazo(
                 ingresos,
                 getString(R.string.accion_restaurar_copia),
-                detalle
+                detalle,
+                restaurarFacturas = true
             )
         } catch (e: Exception) {
             RegistroErrores.registrar(this, e, "restaurarRespaldo")

@@ -156,6 +156,63 @@ object DatosIO {
         return lineas.joinToString("\n")
     }
 
+    fun cabeceraFacturasValida(texto: String): Boolean {
+        val cabecera = texto.lineSequence()
+            .firstOrNull()
+            ?.removePrefix("\uFEFF")
+            ?.lowercase(Locale.ROOT)
+            .orEmpty()
+        return cabecera.contains("uri") && cabecera.contains("nombre")
+    }
+
+    fun construirCsvFacturas(facturas: List<Factura>): String {
+        val lineas = mutableListOf("id,uri,nombre,tipo,creado")
+        facturas.forEach { factura ->
+            lineas.add(
+                listOf(
+                    factura.id.toString(),
+                    factura.uri,
+                    factura.nombre,
+                    factura.tipo,
+                    factura.creado.toString()
+                ).joinToString(",") { citarCsv(it) }
+            )
+        }
+        return lineas.joinToString("\n")
+    }
+
+    fun parsearCsvFacturas(texto: String): List<Factura> {
+        val registros = registrosCsv(texto)
+        if (registros.isEmpty()) return emptyList()
+        val cabecera = dividirCsv(registros.first().removePrefix("\uFEFF"))
+            .map { it.trim().lowercase(Locale.ROOT) }
+        val indiceId = cabecera.indexOf("id")
+        val indiceUri = cabecera.indexOf("uri")
+        val indiceNombre = cabecera.indexOf("nombre")
+        val indiceTipo = cabecera.indexOf("tipo")
+        val indiceCreado = cabecera.indexOf("creado")
+        if (indiceUri < 0) return emptyList()
+        val facturas = mutableListOf<Factura>()
+        registros.drop(1).forEach { linea ->
+            if (linea.isBlank()) return@forEach
+            val campos = dividirCsv(linea)
+            fun campo(indice: Int): String =
+                if (indice >= 0 && indice < campos.size) campos[indice] else ""
+            val uri = campo(indiceUri)
+            if (uri.isBlank()) return@forEach
+            facturas.add(
+                Factura(
+                    id = campo(indiceId).toLongOrNull() ?: 0L,
+                    uri = uri,
+                    nombre = campo(indiceNombre),
+                    tipo = campo(indiceTipo),
+                    creado = campo(indiceCreado).toLongOrNull() ?: 0L
+                )
+            )
+        }
+        return facturas
+    }
+
     private fun formatoNumero(valor: Double): String {
         val texto = String.format(Locale.US, "%.2f", valor)
         return texto.trimEnd('0').trimEnd('.').ifEmpty { "0" }

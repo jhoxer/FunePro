@@ -11,6 +11,8 @@ object Respaldos {
     const val ANTERIOR = "respaldo_anterior.csv"
     const val META = "respaldo_meta.json"
     const val META_ANTERIOR = "respaldo_meta_anterior.json"
+    const val FACTURAS = "respaldo_facturas.csv"
+    const val FACTURAS_ANTERIOR = "respaldo_facturas_anterior.csv"
 
     fun resumen(context: Context): String {
         val meta = java.io.File(context.filesDir, META)

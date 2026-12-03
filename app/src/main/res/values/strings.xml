@@ -412,20 +412,20 @@
     <string name="factura_quitada">Factura quitada</string>
     <string name="factura_error">No se pudo adjuntar la factura</string>
     <string name="factura_nombre">Factura %1$d</string>
+    <string name="factura_fecha">Agregada el %1$s</string>
     <string name="factura_vista_previa">Vista previa</string>
     <string name="factura_abrir_externo">Abrir con otra app</string>
     <string name="factura_no_visor">No se pudo abrir este archivo</string>
     <string name="factura_tipo_invalido">Solo se admiten imagenes y PDF</string>
     <string name="facturas">Facturas</string>
     <string name="subtitulo_facturas">Facturas adjuntas</string>
-    <string name="facturas_elegir_servicio">Elegir servicio</string>
-    <string name="facturas_sin_servicios">Primero registra un servicio</string>
-    <string name="facturas_de">De: %1$s</string>
     <plurals name="facturas_cantidad">
         <item quantity="one">%1$d factura</item>
         <item quantity="other">%1$d facturas</item>
     </plurals>
-    <string name="facturas_sin_nombre">Sin nombre</string>
+    <string name="accion_importar_facturas">Importar facturas</string>
+    <string name="confirmar_reemplazo_facturas">Se reemplazarán las facturas actuales por %1$d.</string>
+    <string name="facturas_importadas">Facturas importadas</string>
     <string name="adjuntar_factura">Adjuntar factura</string>
     <string name="abierto">Abierto</string>
     <string name="quitar_factura">Quitar</string>

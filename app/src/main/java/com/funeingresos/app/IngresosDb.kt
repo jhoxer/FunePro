@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.net.Uri
 
 class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VERSION) {
 
@@ -33,6 +34,7 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
             """.trimIndent()
         )
         crearIndices(db)
+        crearTablaFacturas(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -50,6 +52,10 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
             db.execSQL("ALTER TABLE $TABLA ADD COLUMN fotos TEXT NOT NULL DEFAULT ''")
         }
         if (oldVersion < 5) db.execSQL("DROP TABLE IF EXISTS plantillas")
+        if (oldVersion < 6) {
+            crearTablaFacturas(db)
+            migrarFacturas(db)
+        }
     }
 
     fun todos(): List<Ingreso> = consultar(null, null)
@@ -125,6 +131,116 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         )
     }
 
+    fun facturas(): List<Factura> {
+        val cursor = readableDatabase.query(
+            TABLA_FACTURAS,
+            arrayOf("_id", "uri", "nombre", "tipo", "creado"),
+            null,
+            null,
+            null,
+            null,
+            "_id DESC"
+        )
+        return cursor.use {
+            val resultado = mutableListOf<Factura>()
+            while (it.moveToNext()) {
+                resultado.add(
+                    Factura(
+                        id = it.getLong(0),
+                        uri = it.getString(1),
+                        nombre = it.getString(2),
+                        tipo = it.getString(3),
+                        creado = it.getLong(4)
+                    )
+                )
+            }
+            resultado
+        }
+    }
+
+    fun insertarFactura(factura: Factura): Long = writableDatabase.insert(
+        TABLA_FACTURAS,
+        null,
+        valoresFactura(factura)
+    )
+
+    fun eliminarFactura(id: Long) {
+        writableDatabase.delete(TABLA_FACTURAS, "_id = ?", arrayOf(id.toString()))
+    }
+
+    fun reemplazarFacturas(facturas: List<Factura>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(TABLA_FACTURAS, null, null)
+            facturas.forEach { db.insert(TABLA_FACTURAS, null, valoresFactura(it)) }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun valoresFactura(factura: Factura): ContentValues = ContentValues().apply {
+        if (factura.id > 0) put("_id", factura.id)
+        put("uri", factura.uri)
+        put("nombre", factura.nombre)
+        put("tipo", factura.tipo)
+        put("creado", factura.creado)
+    }
+
+    private fun crearTablaFacturas(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLA_FACTURAS (
+                _id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uri TEXT NOT NULL,
+                nombre TEXT NOT NULL DEFAULT '',
+                tipo TEXT NOT NULL DEFAULT '',
+                creado INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_facturas_creado ON $TABLA_FACTURAS(creado)")
+    }
+
+    private fun migrarFacturas(db: SQLiteDatabase) {
+        db.beginTransaction()
+        try {
+            val cursor = db.query(
+                TABLA,
+                arrayOf("fotos"),
+                "fotos <> ''",
+                null,
+                null,
+                null,
+                null
+            )
+            cursor.use {
+                while (it.moveToNext()) {
+                    it.getString(0).orEmpty().split("|")
+                        .filter { guardado -> guardado.isNotBlank() }
+                        .forEach { guardado ->
+                            val uri = Uri.parse(guardado)
+                            val nombre = uri.lastPathSegment
+                                ?.substringAfterLast('/')
+                                ?.takeIf { texto -> texto.isNotBlank() }
+                                .orEmpty()
+                            db.insert(TABLA_FACTURAS, null, ContentValues().apply {
+                                put("uri", guardado)
+                                put("nombre", nombre)
+                                put("tipo", "")
+                                put("creado", System.currentTimeMillis())
+                            })
+                        }
+                }
+            }
+            db.execSQL("UPDATE $TABLA SET fotos = '' WHERE fotos <> ''")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     private fun consultar(where: String?, args: Array<String>?): List<Ingreso> {
         val cursor = readableDatabase.query(
             TABLA,
@@ -194,8 +310,9 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
 
     companion object {
         private const val NOMBRE = "ingresos_funerarios.db"
-        private const val VERSION = 5
+        private const val VERSION = 6
         private const val TABLA = "ingresos"
+        private const val TABLA_FACTURAS = "facturas"
     }
 }
 
