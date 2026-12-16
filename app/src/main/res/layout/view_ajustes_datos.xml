@@ -66,13 +66,44 @@
                 android:textSize="@dimen/texto_12" />
         </LinearLayout>
 
+        <TextView
+            style="@style/Texto.Etiqueta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:text="@string/copias_titulo" />
+
+        <TextView
+            android:id="@+id/txt_copia_externa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:text="@string/copias_se_sobreescriben"
+            android:textColor="@color/secundario"
+            android:textSize="@dimen/texto_12" />
+
+        <TextView
+            style="@style/Texto.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_24"
+            android:text="@string/datos_seccion_crear" />
+
         <Button
             android:id="@+id/btn_ajuste_respaldar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/tamano_tacto"
             android:layout_marginTop="@dimen/espacio_12"
             android:background="@drawable/bg_tarjeta_ajuste"
-            android:drawableStart="@drawable/ic_exportar"
+            android:drawableStart="@drawable/ic_respaldo"
             android:drawableEnd="@drawable/ic_chevron_derecha"
             android:drawablePadding="@dimen/espacio_14"
             android:drawableTint="?attr/colorPrimarioTexto"
@@ -90,7 +121,7 @@
             android:id="@+id/btn_ajuste_exportar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/tamano_tacto"
-            android:layout_marginTop="@dimen/espacio_16"
+            android:layout_marginTop="@dimen/espacio_8"
             android:background="@drawable/bg_tarjeta_ajuste"
             android:drawableStart="@drawable/ic_exportar"
             android:drawableEnd="@drawable/ic_chevron_derecha"
@@ -107,12 +138,12 @@
             android:textSize="@dimen/texto_14" />
 
         <Button
-            android:id="@+id/btn_ajuste_importar"
+            android:id="@+id/btn_ajuste_instantanea"
             android:layout_width="match_parent"
             android:layout_height="@dimen/tamano_tacto"
-            android:layout_marginTop="@dimen/espacio_12"
+            android:layout_marginTop="@dimen/espacio_8"
             android:background="@drawable/bg_tarjeta_ajuste"
-            android:drawableStart="@drawable/ic_importar"
+            android:drawableStart="@drawable/ic_copiar"
             android:drawableEnd="@drawable/ic_chevron_derecha"
             android:drawablePadding="@dimen/espacio_14"
             android:drawableTint="?attr/colorPrimarioTexto"
@@ -121,50 +152,17 @@
             android:paddingStart="@dimen/espacio_16"
             android:paddingEnd="@dimen/espacio_16"
             android:stateListAnimator="@null"
-            android:text="@string/importar_csv_accion"
+            android:text="@string/instantanea_accion"
             android:textAllCaps="false"
             android:textColor="@color/texto"
             android:textSize="@dimen/texto_14" />
 
-        <Button
-            android:id="@+id/btn_ajuste_importar_json"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/tamano_tacto"
-            android:layout_marginTop="@dimen/espacio_12"
-            android:background="@drawable/bg_tarjeta_ajuste"
-            android:drawableStart="@drawable/ic_importar"
-            android:drawableEnd="@drawable/ic_chevron_derecha"
-            android:drawablePadding="@dimen/espacio_14"
-            android:drawableTint="?attr/colorPrimarioTexto"
-            android:gravity="start|center_vertical"
-            android:minWidth="0dp"
-            android:paddingStart="@dimen/espacio_16"
-            android:paddingEnd="@dimen/espacio_16"
-            android:stateListAnimator="@null"
-            android:text="@string/importar_json_accion"
-            android:textAllCaps="false"
-            android:textColor="@color/texto"
-            android:textSize="@dimen/texto_14" />
-
-        <Button
-            android:id="@+id/btn_ajuste_importar_zip"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/tamano_tacto"
-            android:layout_marginTop="@dimen/espacio_12"
-            android:background="@drawable/bg_tarjeta_ajuste"
-            android:drawableStart="@drawable/ic_importar"
-            android:drawableEnd="@drawable/ic_chevron_derecha"
-            android:drawablePadding="@dimen/espacio_14"
-            android:drawableTint="?attr/colorPrimarioTexto"
-            android:gravity="start|center_vertical"
-            android:minWidth="0dp"
-            android:paddingStart="@dimen/espacio_16"
-            android:paddingEnd="@dimen/espacio_16"
-            android:stateListAnimator="@null"
-            android:text="@string/importar_zip_accion"
-            android:textAllCaps="false"
-            android:textColor="@color/texto"
-            android:textSize="@dimen/texto_14" />
+        <TextView
+            style="@style/Texto.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_24"
+            android:text="@string/datos_seccion_restaurar" />
 
         <Button
             android:id="@+id/btn_ajuste_restaurar"
@@ -185,6 +183,80 @@
             android:textAllCaps="false"
             android:textColor="@color/texto"
             android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_restaurar_externo"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_restaurar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/restaurar_copia_externa_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <TextView
+            style="@style/Texto.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_24"
+            android:text="@string/datos_seccion_importar" />
+
+        <Button
+            android:id="@+id/btn_ajuste_importar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_12"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_importar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/importar_datos_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:id="@+id/btn_ajuste_importar_zip"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tamano_tacto"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:drawableStart="@drawable/ic_importar"
+            android:drawableEnd="@drawable/ic_chevron_derecha"
+            android:drawablePadding="@dimen/espacio_14"
+            android:drawableTint="?attr/colorPrimarioTexto"
+            android:gravity="start|center_vertical"
+            android:minWidth="0dp"
+            android:paddingStart="@dimen/espacio_16"
+            android:paddingEnd="@dimen/espacio_16"
+            android:stateListAnimator="@null"
+            android:text="@string/importar_zip_accion"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+
+        <TextView
+            style="@style/Texto.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_24"
+            android:text="@string/datos_seccion_otros" />
 
         <Button
             android:id="@+id/btn_ajuste_reporte"
@@ -210,7 +282,8 @@
             android:id="@+id/btn_ajuste_errores"
             android:layout_width="match_parent"
             android:layout_height="@dimen/tamano_tacto"
-            android:layout_marginTop="@dimen/espacio_12"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:layout_marginBottom="@dimen/espacio_8"
             android:background="@drawable/bg_tarjeta_ajuste"
             android:drawableStart="@drawable/ic_error"
             android:drawableEnd="@drawable/ic_chevron_derecha"
@@ -227,4 +300,3 @@
             android:textSize="@dimen/texto_14" />
     </LinearLayout>
 </ScrollView>
-

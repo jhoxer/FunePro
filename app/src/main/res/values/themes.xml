@@ -1,21 +1,32 @@
 <resources>
 
     <style name="Theme.IngresosFunerarios" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="colorPrimario">@color/primario</item>
-        <item name="colorPrimarioTexto">@color/primario_texto</item>
-        <item name="colorPrimarioClaro">@color/primario_claro</item>
-        <item name="colorPrimarioSuave">@color/primario_suave</item>
-        <item name="android:colorPrimary">@color/primario</item>
-        <item name="android:colorPrimaryDark">@color/primario</item>
-        <item name="android:colorAccent">@color/primario</item>
-        <item name="android:windowBackground">@color/fondo</item>
+        <item name="colorPrimario">@color/grafito</item>
+        <item name="colorPrimarioTexto">@color/grafito_texto</item>
+        <item name="colorPrimarioClaro">@color/grafito_claro</item>
+        <item name="colorPrimarioSuave">@color/grafito_suave</item>
+        <item name="android:colorPrimary">@color/grafito</item>
+        <item name="android:colorPrimaryDark">@color/grafito</item>
+        <item name="android:colorAccent">@color/grafito</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:textColorPrimary">@color/texto</item>
         <item name="android:textColorSecondary">@color/secundario</item>
         <item name="android:statusBarColor">@color/fondo</item>
         <item name="android:navigationBarColor">@color/nav</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios</item>
-        <item name="android:dialogTheme">@style/Theme.DialogoFunerarios</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Grafito</item>
+        <item name="android:dialogTheme">@style/Theme.DialogoFunerarios.Grafito</item>
+    </style>
+
+    <style name="Theme.IngresosFunerarios.Burdeos" parent="Theme.IngresosFunerarios">
+        <item name="colorPrimario">@color/burdeos</item>
+        <item name="colorPrimarioTexto">@color/burdeos_texto</item>
+        <item name="colorPrimarioClaro">@color/burdeos_claro</item>
+        <item name="colorPrimarioSuave">@color/burdeos_suave</item>
+        <item name="android:colorPrimary">@color/burdeos</item>
+        <item name="android:colorPrimaryDark">@color/burdeos</item>
+        <item name="android:colorAccent">@color/burdeos</item>
+        <item name="android:alertDialogTheme">@style/Theme.DialogoFunerarios.Burdeos</item>
     </style>
 
     <style name="Theme.IngresosFunerarios.Azul" parent="Theme.IngresosFunerarios">
@@ -149,6 +160,16 @@
         <item name="android:textColorPrimary">@color/texto</item>
         <item name="android:textColorSecondary">@color/secundario</item>
         <item name="android:windowAnimationStyle">@style/DialogAnimation</item>
+    </style>
+
+    <style name="Theme.DialogoFunerarios.Burdeos" parent="Theme.DialogoFunerarios">
+        <item name="colorPrimario">@color/burdeos</item>
+        <item name="colorPrimarioTexto">@color/burdeos_texto</item>
+        <item name="colorPrimarioClaro">@color/burdeos_claro</item>
+        <item name="colorPrimarioSuave">@color/burdeos_suave</item>
+        <item name="android:colorPrimary">@color/burdeos</item>
+        <item name="android:colorPrimaryDark">@color/burdeos</item>
+        <item name="android:colorAccent">@color/burdeos</item>
     </style>
 
     <style name="Theme.DialogoFunerarios.Azul" parent="Theme.DialogoFunerarios">

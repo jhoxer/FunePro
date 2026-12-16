@@ -17,8 +17,6 @@
             android:layout_height="?android:attr/actionBarSize"
             android:background="@drawable/bg_toolbar_calido"
             android:elevation="@dimen/elevacion_4"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
             android:titleTextColor="@color/texto">
 
             <LinearLayout
@@ -37,7 +35,6 @@
                     android:foreground="@drawable/ripple_pildora"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:nextFocusDown="@id/nav_inicio"
                     android:padding="@dimen/espacio_12"
                     android:src="@drawable/ic_ajustes"
                     android:stateListAnimator="@null"
@@ -50,147 +47,9 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false" />
+            android:clipToPadding="false"
+            android:paddingBottom="0dp" />
 
-        <LinearLayout
-            android:id="@+id/barra_inferior"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_nav_bar"
-            android:elevation="@dimen/elevacion_8"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
-            android:orientation="horizontal"
-            android:padding="@dimen/espacio_12">
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="@dimen/tamano_tacto"
-                android:layout_weight="1">
-
-                <Button
-                    android:id="@+id/nav_inicio"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_nav_item"
-                    android:foreground="@drawable/ripple_pildora"
-                    android:minWidth="0dp"
-                    android:nextFocusRight="@id/nav_servicios"
-                    android:paddingStart="@dimen/espacio_8"
-                    android:paddingEnd="@dimen/espacio_8"
-                    android:stateListAnimator="@null"
-                    android:text="@string/inicio"
-                    android:textAllCaps="false"
-                    android:textColor="@color/nav_selector"
-                    android:textSize="@dimen/texto_12" />
-
-                <View
-                    android:id="@+id/indicador_inicio"
-                    android:layout_width="24dp"
-                    android:layout_height="@dimen/grosor_accent"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="@dimen/espacio_8"
-                    android:alpha="0"
-                    android:background="@drawable/bg_indicador_dock_claro" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="@dimen/tamano_tacto"
-                android:layout_marginStart="@dimen/espacio_8"
-                android:layout_weight="1">
-
-                <Button
-                    android:id="@+id/nav_servicios"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_nav_item"
-                    android:foreground="@drawable/ripple_pildora"
-                    android:minWidth="0dp"
-                    android:nextFocusRight="@id/nav_cobros"
-                    android:paddingStart="@dimen/espacio_8"
-                    android:paddingEnd="@dimen/espacio_8"
-                    android:stateListAnimator="@null"
-                    android:text="@string/servicios"
-                    android:textAllCaps="false"
-                    android:textColor="@color/nav_selector"
-                    android:textSize="@dimen/texto_12" />
-
-                <View
-                    android:id="@+id/indicador_servicios"
-                    android:layout_width="24dp"
-                    android:layout_height="@dimen/grosor_accent"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="@dimen/espacio_8"
-                    android:alpha="0"
-                    android:background="@drawable/bg_indicador_dock_claro" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="@dimen/tamano_tacto"
-                android:layout_marginStart="@dimen/espacio_8"
-                android:layout_weight="1">
-
-                <Button
-                    android:id="@+id/nav_cobros"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_nav_item"
-                    android:foreground="@drawable/ripple_pildora"
-                    android:minWidth="0dp"
-                    android:nextFocusRight="@id/btn_ajustes"
-                    android:paddingStart="@dimen/espacio_8"
-                    android:paddingEnd="@dimen/espacio_8"
-                    android:stateListAnimator="@null"
-                    android:text="@string/cobros"
-                    android:textAllCaps="false"
-                    android:textColor="@color/nav_selector"
-                    android:textSize="@dimen/texto_12" />
-
-                <View
-                    android:id="@+id/indicador_cobros"
-                    android:layout_width="24dp"
-                    android:layout_height="@dimen/grosor_accent"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="@dimen/espacio_8"
-                    android:alpha="0"
-                    android:background="@drawable/bg_indicador_dock_claro" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/panel_nav_facturas"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/tamano_tacto"
-                android:layout_marginStart="@dimen/espacio_8"
-                android:layout_weight="1">
-
-                <Button
-                    android:id="@+id/nav_facturas"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_nav_item"
-                    android:foreground="@drawable/ripple_pildora"
-                    android:minWidth="0dp"
-                    android:nextFocusRight="@id/btn_ajustes"
-                    android:paddingStart="@dimen/espacio_4"
-                    android:paddingEnd="@dimen/espacio_4"
-                    android:stateListAnimator="@null"
-                    android:text="@string/facturas"
-                    android:textAllCaps="false"
-                    android:textColor="@color/nav_selector"
-                    android:textSize="@dimen/texto_12" />
-
-                <View
-                    android:id="@+id/indicador_facturas"
-                    android:layout_width="24dp"
-                    android:layout_height="@dimen/grosor_accent"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="@dimen/espacio_8"
-                    android:alpha="0"
-                    android:background="@drawable/bg_indicador_dock_claro" />
-            </FrameLayout>
-        </LinearLayout>
     </LinearLayout>
 
     <Button
@@ -201,17 +60,14 @@
         android:layout_marginBottom="@dimen/margen_barra"
         android:background="@drawable/bg_boton_secundario"
         android:elevation="@dimen/elevacion_4"
-        android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-        android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
         android:minWidth="0dp"
         android:paddingStart="@dimen/espacio_20"
         android:paddingEnd="@dimen/espacio_20"
         android:stateListAnimator="@null"
-            android:text="@string/deshacer"
-            android:textAllCaps="false"
-            android:textColor="@color/estado_texto_secundario"
+        android:text="@string/deshacer"
+        android:textAllCaps="false"
+        android:textColor="@color/estado_texto_secundario"
         android:textSize="@dimen/texto_14"
         android:visibility="gone" />
 
 </FrameLayout>
-

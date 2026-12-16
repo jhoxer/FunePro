@@ -26,7 +26,9 @@
     <dimen name="radio_barra">8dp</dimen>
     <dimen name="elevacion_4">4dp</dimen>
     <dimen name="elevacion_8">8dp</dimen>
+    <dimen name="elevacion_12">12dp</dimen>
     <dimen name="tamano_tacto">48dp</dimen>
+    <dimen name="tamano_tacto_grande">56dp</dimen>
     <dimen name="tamano_fila">64dp</dimen>
     <dimen name="margen_barra">100dp</dimen>
     <dimen name="ancho_accent">38dp</dimen>

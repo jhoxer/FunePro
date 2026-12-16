@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_preview_apariencia"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="@dimen/espacio_12">
+
+    <TextView
+        style="@style/Texto.Etiqueta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/apariencia_preview_app" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_8"
+        android:background="@drawable/bg_tarjeta_ajuste"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_12">
+
+        <TextView
+            style="@style/Texto.Titulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/apariencia_preview_titulo" />
+
+        <TextView
+            style="@style/Texto.Cuerpo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/apariencia_preview_subtitulo" />
+
+        <TextView
+            style="@style/Texto.Subtitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:text="@string/apariencia_preview_detalle" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Texto.Cuerpo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_8"
+        android:text="@string/apariencia_preview_texto" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_12"
+        android:orientation="horizontal">
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_boton_primario"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:stateListAnimator="@null"
+            android:text="@string/apariencia_preview_boton"
+            android:textAllCaps="false"
+            android:textColor="@color/boton_sobre_primario"
+            android:textSize="@dimen/texto_14" />
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="@dimen/espacio_8"
+            android:layout_weight="1"
+            android:background="@drawable/bg_boton_secundario"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:stateListAnimator="@null"
+            android:text="@string/apariencia_preview_boton_secundario"
+            android:textAllCaps="false"
+            android:textColor="@color/texto"
+            android:textSize="@dimen/texto_14" />
+    </LinearLayout>
+</LinearLayout>

@@ -4,8 +4,6 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_card"
     android:elevation="@dimen/elevacion_4"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
     android:foreground="@drawable/ripple_tarjeta"
     android:orientation="vertical"
     android:padding="@dimen/espacio_16">
@@ -50,7 +48,8 @@
             android:textColor="@color/texto"
             android:textSize="@dimen/texto_16"
             android:textStyle="bold"
-            tools:text="0.00" />
+            tools:text="0.00"
+            android:fontFeatureSettings="tnum"/>
 
         <TextView
             android:id="@+id/texto_estado"

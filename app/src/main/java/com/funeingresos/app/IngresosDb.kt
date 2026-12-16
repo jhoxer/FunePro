@@ -102,14 +102,12 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         valores(ingreso).apply { put("_id", ingreso.id) }
     )
 
-    fun actualizar(ingreso: Ingreso) {
-        writableDatabase.update(
-            TABLA,
-            valores(ingreso),
-            "_id = ?",
-            arrayOf(ingreso.id.toString())
-        )
-    }
+    fun actualizar(ingreso: Ingreso): Int = writableDatabase.update(
+        TABLA,
+        valores(ingreso),
+        "_id = ?",
+        arrayOf(ingreso.id.toString())
+    )
 
     fun eliminar(id: Long) {
         writableDatabase.delete(TABLA, "_id = ?", arrayOf(id.toString()))
@@ -120,7 +118,27 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         db.beginTransaction()
         try {
             db.delete(TABLA, null, null)
-            ingresos.forEach { db.insert(TABLA, null, valores(it)) }
+            ingresos.forEach { db.insertOrThrow(TABLA, null, valores(it)) }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /**
+     * Sustituye servicios y facturas en una sola transacción: si algo falla, no se
+     * aplica ninguna de las dos tablas y la base queda como estaba.
+     */
+    fun reemplazarTodoYFacturas(ingresos: List<Ingreso>, facturas: List<Factura>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(TABLA, null, null)
+            ingresos.forEach { db.insertOrThrow(TABLA, null, valores(it)) }
+            db.delete(TABLA_FACTURAS, null, null)
+            idsUnicosFacturas(facturas).forEach {
+                db.insertOrThrow(TABLA_FACTURAS, null, valoresFactura(it))
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -170,14 +188,12 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         valoresFactura(factura)
     )
 
-    fun actualizarFactura(factura: Factura) {
-        writableDatabase.update(
-            TABLA_FACTURAS,
-            valoresFactura(factura),
-            "_id = ?",
-            arrayOf(factura.id.toString())
-        )
-    }
+    fun actualizarFactura(factura: Factura): Int = writableDatabase.update(
+        TABLA_FACTURAS,
+        valoresFactura(factura),
+        "_id = ?",
+        arrayOf(factura.id.toString())
+    )
 
     fun eliminarFactura(id: Long) {
         writableDatabase.delete(TABLA_FACTURAS, "_id = ?", arrayOf(id.toString()))
@@ -188,10 +204,29 @@ class IngresosDb(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VER
         db.beginTransaction()
         try {
             db.delete(TABLA_FACTURAS, null, null)
-            facturas.forEach { db.insert(TABLA_FACTURAS, null, valoresFactura(it)) }
+            idsUnicosFacturas(facturas).forEach {
+                db.insertOrThrow(TABLA_FACTURAS, null, valoresFactura(it))
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
+        }
+    }
+
+    /**
+     * Una factura repetida con el mismo _id haría que insert() devolviera -1 y la fila
+     * se perdiera en silencio; se le asigna un id libre conservando la primera aparición.
+     */
+    private fun idsUnicosFacturas(facturas: List<Factura>): List<Factura> {
+        val usados = mutableSetOf<Long>()
+        var siguiente = (facturas.maxOfOrNull { it.id } ?: 0L) + 1L
+        return facturas.map { factura ->
+            if (factura.id > 0 && usados.add(factura.id)) {
+                factura
+            } else {
+                while (!usados.add(siguiente)) siguiente++
+                factura.copy(id = siguiente).also { siguiente++ }
+            }
         }
     }
 

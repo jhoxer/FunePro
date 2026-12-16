@@ -35,7 +35,7 @@
 
         <TextView
             style="@style/Texto.Subtitulo"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/espacio_4"
             android:text="@string/apariencia_subtitulo" />
@@ -43,18 +43,52 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_12"
+            android:layout_marginTop="@dimen/espacio_16"
             android:background="@drawable/bg_tarjeta_ajuste"
             android:orientation="vertical"
             android:padding="@dimen/espacio_16">
 
             <TextView
+                style="@style/Texto.Seccion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/modo_oscuro_titulo"
-                android:textColor="?attr/colorPrimarioTexto"
-                android:textSize="@dimen/texto_12"
-                android:textStyle="bold" />
+                android:text="@string/apariencia_vista_previa" />
+
+            <FrameLayout
+                android:id="@+id/contenedor_preview_apariencia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_12" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Texto.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:text="@string/paleta_de_colores" />
+
+        <GridLayout
+            android:id="@+id/grid_paletas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_8"
+            android:columnCount="4"
+            android:rowCount="3" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:background="@drawable/bg_tarjeta_ajuste"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_16">
+
+            <TextView
+                style="@style/Texto.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/modo_oscuro_titulo" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -90,12 +124,10 @@
             android:padding="@dimen/espacio_16">
 
             <TextView
+                style="@style/Texto.Seccion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tamano_texto_titulo"
-                android:textColor="?attr/colorPrimarioTexto"
-                android:textSize="@dimen/texto_12"
-                android:textStyle="bold" />
+                android:text="@string/tamano_texto_titulo" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -131,301 +163,53 @@
             android:padding="@dimen/espacio_16">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/paleta_de_colores"
-                android:textColor="?attr/colorPrimarioTexto"
-                android:textSize="@dimen/texto_12"
-                android:textStyle="bold" />
-            <LinearLayout
+                android:id="@+id/txt_resumen_apariencia"
+                style="@style/Texto.Cuerpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/txt_estado_apariencia"
+                style="@style/Texto.Subtitulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_12"
-                android:orientation="horizontal">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_burdeos"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_burdeos"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Burdeos"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_azul"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_azul"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Azul"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_verde"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_verde"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Verde"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_naranja"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_naranja"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Naranja"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:orientation="horizontal">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_morado"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_morado"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Morado"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_rojo"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_rojo"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Rojo"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_rosa"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_rosa"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Rosa"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_turquesa"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_turquesa"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Turquesa"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_8"
-                android:orientation="horizontal">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_lima"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_lima"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Lima"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_dorado"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_dorado"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Dorado"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <Button
-                        android:id="@+id/btn_paleta_grafito"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center_horizontal"
-                        android:background="@drawable/bg_circulo_grafito"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:stateListAnimator="@null" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/espacio_4"
-                        android:text="Grafito"
-                        android:textColor="@color/secundario"
-                        android:textSize="@dimen/texto_12" />
-                </LinearLayout>
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:importantForAccessibility="no" />
-            </LinearLayout>
+                android:layout_marginTop="@dimen/espacio_4" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_16"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_restablecer_apariencia"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_weight="1"
+                android:background="@drawable/bg_boton_secundario"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/restablecer"
+                android:textAllCaps="false"
+                android:textColor="@color/texto"
+                android:textSize="@dimen/texto_14" />
+
+            <Button
+                android:id="@+id/btn_aplicar_apariencia"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_tacto"
+                android:layout_marginStart="@dimen/espacio_8"
+                android:layout_weight="1"
+                android:background="@drawable/bg_boton_primario"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@null"
+                android:text="@string/aplicar"
+                android:textAllCaps="false"
+                android:textColor="@color/boton_sobre_primario"
+                android:textSize="@dimen/texto_14" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
-

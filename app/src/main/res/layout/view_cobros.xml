@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_fondo">
+    android:background="@android:color/transparent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,8 +16,6 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card_primario"
             android:elevation="@dimen/elevacion_4"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
             android:orientation="vertical"
             android:padding="@dimen/espacio_20">
 
@@ -42,7 +40,8 @@
                 android:text="0.00"
                 android:textColor="@color/en_primario"
                 android:textSize="@dimen/texto_28"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:fontFeatureSettings="tnum"/>
 
             <TextView
                 android:id="@+id/cantidad_pendientes"
@@ -51,7 +50,8 @@
                 android:layout_marginTop="@dimen/espacio_4"
                 android:text="0 servicios pendientes"
                 android:textColor="@color/en_primario"
-                android:textSize="@dimen/texto_12" />
+                android:textSize="@dimen/texto_12"
+                android:fontFeatureSettings="tnum"/>
         </LinearLayout>
 
         <FrameLayout

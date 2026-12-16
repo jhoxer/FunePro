@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.annotation.SuppressLint
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.content.ContentUris
@@ -32,6 +33,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -48,6 +50,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
@@ -60,10 +63,12 @@ import android.webkit.WebViewClient
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.text.DecimalFormat
@@ -82,17 +87,13 @@ class MainActivity : Activity() {
     private lateinit var base: IngresosDb
     private lateinit var contenedor: FrameLayout
     private lateinit var toolbar: Toolbar
-    private lateinit var barraInferior: LinearLayout
-    private lateinit var navInicio: Button
-    private lateinit var navServicios: Button
-    private lateinit var navCobros: Button
-    private lateinit var navFacturas: Button
     private val facturasHabilitadas = true
     @Volatile private var exportandoZip = false
+    @Volatile private var exportandoInstantanea = false
     private var copiandoFactura = false
-    private lateinit var indicadoresDock: Array<View>
     private var pantalla = 0
     private var pantallaAnterior = 0
+    private var tasasActualizando = false
     private val vistasPantalla = arrayOfNulls<View>(4)
     private var actualizarServicios: (() -> Unit)? = null
     private var actualizarCobros: (() -> Unit)? = null
@@ -123,6 +124,7 @@ class MainActivity : Activity() {
     private val manejador = Handler(Looper.getMainLooper())
     private val temporizadorDeshacer = Runnable { ocultarDeshacer() }
     private val consultaExecutor = Executors.newSingleThreadExecutor()
+    private val executorBiometria = Executors.newSingleThreadExecutor()
     private var secuenciaBusqueda = 0
     private var busquedaPendiente: Runnable? = null
     private var paginaServicios = 1
@@ -154,10 +156,11 @@ class MainActivity : Activity() {
             else -> configuracion.uiMode
         }
         val tamano = preferencias.getString("tamano_texto", "normal") ?: "normal"
+        val escalaSistema = newBase.resources.configuration.fontScale
         configuracion.fontScale = when (tamano) {
-            "grande" -> 1.15f
-            "muy_grande" -> 1.30f
-            else -> configuracion.fontScale
+            "grande" -> (escalaSistema * 1.15f).coerceAtMost(2.0f)
+            "muy_grande" -> (escalaSistema * 1.30f).coerceAtMost(2.0f)
+            else -> escalaSistema
         }
         super.attachBaseContext(newBase.createConfigurationContext(configuracion))
     }
@@ -180,20 +183,7 @@ class MainActivity : Activity() {
         inicializarRespaldo()
         if (Recordatorios.activos(this)) Recordatorios.programar(this)
         toolbar = findViewById(R.id.toolbar)
-        barraInferior = findViewById(R.id.barra_inferior)
         contenedor = findViewById(R.id.contenedor)
-        navInicio = findViewById(R.id.nav_inicio)
-        navServicios = findViewById(R.id.nav_servicios)
-        navCobros = findViewById(R.id.nav_cobros)
-        navFacturas = findViewById(R.id.nav_facturas)
-        findViewById<View>(R.id.panel_nav_facturas).visibility =
-            if (facturasHabilitadas) View.VISIBLE else View.GONE
-        indicadoresDock = arrayOf(
-            findViewById(R.id.indicador_inicio),
-            findViewById(R.id.indicador_servicios),
-            findViewById(R.id.indicador_cobros),
-            findViewById(R.id.indicador_facturas)
-        )
         aplicarInsets()
 
         toolbar.title = getString(R.string.app_name)
@@ -215,28 +205,20 @@ class MainActivity : Activity() {
                 avisar(getString(R.string.ingreso_restaurado))
             }
         }
-        navInicio.setOnClickListener {
-            navInicio.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            mostrarPantalla(0)
-        }
-        navServicios.setOnClickListener {
-            navServicios.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            mostrarPantalla(1)
-        }
-        navCobros.setOnClickListener {
-            navCobros.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            mostrarPantalla(2)
-        }
-        navFacturas.setOnClickListener {
-            if (!facturasHabilitadas) return@setOnClickListener
-            navFacturas.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            mostrarPantalla(3)
-        }
-        aplicarEstiloDock()
 
         if (savedInstanceState != null) {
             pantalla = savedInstanceState.getInt("pantalla", 0)
             desbloqueado = savedInstanceState.getBoolean("desbloqueado", !pinConfigurado())
+            filtros = Filtros(
+                estado = savedInstanceState.getString("filtro_estado") ?: "Todos",
+                tipo = savedInstanceState.getString("filtro_tipo") ?: "Todos",
+                desde = savedInstanceState.getString("filtro_desde") ?: "",
+                hasta = savedInstanceState.getString("filtro_hasta") ?: "",
+                orden = savedInstanceState.getString("filtro_orden") ?: "Fecha reciente",
+                periodo = savedInstanceState.getString("filtro_periodo") ?: "todos",
+                empresa = savedInstanceState.getString("filtro_empresa") ?: ""
+            )
+            paginaServicios = savedInstanceState.getInt("pagina_servicios", 1)
         } else {
             desbloqueado = !pinConfigurado()
             intent?.getIntExtra("pantalla", -1)?.takeIf { it in 0..2 }?.let { pantalla = it }
@@ -263,6 +245,14 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(estado)
         estado.putInt("pantalla", pantalla)
         estado.putBoolean("desbloqueado", desbloqueado)
+        estado.putString("filtro_estado", filtros.estado)
+        estado.putString("filtro_tipo", filtros.tipo)
+        estado.putString("filtro_desde", filtros.desde)
+        estado.putString("filtro_hasta", filtros.hasta)
+        estado.putString("filtro_orden", filtros.orden)
+        estado.putString("filtro_periodo", filtros.periodo)
+        estado.putString("filtro_empresa", filtros.empresa)
+        estado.putInt("pagina_servicios", paginaServicios)
     }
 
     @Suppress("DEPRECATION")
@@ -286,6 +276,55 @@ class MainActivity : Activity() {
         }
     }
 
+    private var xInicial = 0f
+    private var anchoPantalla: Int = 0
+        get() {
+            if (field == 0) {
+                field = resources.displayMetrics.widthPixels
+            }
+            return field
+        }
+
+    private fun irPantallaAnterior() {
+        when (pantalla) {
+            0 -> {} // Ya está en la primera
+            1 -> mostrarPantalla(0)
+            2 -> mostrarPantalla(1)
+            3 -> mostrarPantalla(2)
+        }
+    }
+
+    private fun irSiguientePantalla() {
+        when (pantalla) {
+            0 -> mostrarPantalla(1)
+            1 -> mostrarPantalla(2)
+            2 -> mostrarPantalla(3)
+            3 -> {} // Ya está en la última
+        }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val umbral = dp(24).toFloat()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                xInicial = event.rawX
+            }
+            MotionEvent.ACTION_UP -> {
+                val deltaX = event.rawX - xInicial
+                if (deltaX > umbral && xInicial < anchoPantalla * 0.15f) {
+                    // Swipe desde borde izquierdo → pantalla anterior
+                    irPantallaAnterior()
+                    return true
+                } else if (deltaX < -umbral && xInicial > anchoPantalla * 0.85f) {
+                    // Swipe desde borde derecho → siguiente pantalla
+                    irSiguientePantalla()
+                    return true
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onResume() {
         super.onResume()
         if (desbloqueado) mostrarPantalla(pantalla)
@@ -294,9 +333,16 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         manejador.removeCallbacks(temporizadorDeshacer)
         busquedaPendiente?.let { manejador.removeCallbacks(it) }
-        consultaExecutor.shutdownNow()
+        consultaExecutor.shutdown()
+        executorBiometria.shutdown()
         dialogoDesbloqueo?.dismiss()
-        base.close()
+        webViewReporte?.let { vista ->
+            vista.stopLoading()
+            vista.destroy()
+            webViewReporte = null
+        }
+        // la base no se cierra aquí: los workers en vuelo la seguirían usando y
+        // SQLite lanzaría IllegalStateException al consultarla
         super.onDestroy()
     }
 
@@ -317,49 +363,109 @@ class MainActivity : Activity() {
         }
         if (requestCode != CODIGO_IMPORTAR || resultCode != Activity.RESULT_OK) return
         val uri = datos?.data ?: return
-        try {
-            val contenido = contentResolver.openInputStream(uri)?.use {
-                it.bufferedReader(Charsets.UTF_8).readText()
-            }
-            if (contenido.isNullOrBlank()) {
-                avisar(getString(R.string.archivo_vacio))
-                return
-            }
-            if (contenido.length > MAX_IMPORT) {
-                avisar(getString(R.string.archivo_muy_grande))
-                return
-            }
-            val texto = contenido.trim()
-            val esJson = texto.startsWith("{") || texto.startsWith("[")
-            if (!esJson && DatosIO.cabeceraFacturasValida(texto)) {
-                val facturas = DatosIO.parsearCsvFacturas(contenido)
-                if (facturas.isEmpty()) {
-                    avisar(getString(R.string.formato_no_valido))
-                } else {
-                    confirmarReemplazoFacturas(facturas)
+        importarArchivo(uri)
+    }
+
+    /**
+     * Importa un CSV/JSON. La lectura y el análisis se hacen fuera del hilo principal:
+     * leer el archivo entero en el hilo de la interfaz lo congelaba y, con un archivo
+     * grande, podía agotar la memoria.
+     */
+    private fun importarArchivo(uri: Uri) {
+        if (isDestroyed || isFinishing) return
+        consultaExecutor.execute {
+            try {
+                if (tamanoDe(uri) > MAX_IMPORT) {
+                    runOnUiThread { avisar(getString(R.string.archivo_muy_grande)) }
+                    return@execute
                 }
-                return
-            }
-            if (!esJson && !cabeceraCsvValida(texto)) {
-                avisar(getString(R.string.formato_no_valido))
-                return
-            }
-            val ingresos = if (esJson) parsearRespaldoJson(texto) else parsearCsv(contenido)
-            if (ingresos.isEmpty()) {
-                avisar(getString(R.string.formato_no_valido))
-            } else {
-                confirmarReemplazo(
-                    ingresos,
-                    if (esJson) {
-                        getString(R.string.accion_importar_json)
-                    } else {
-                        getString(R.string.accion_importar_csv)
+                val contenido = leerTextoLimitado(uri, MAX_IMPORT)
+                if (contenido == null) {
+                    runOnUiThread { avisar(getString(R.string.archivo_muy_grande)) }
+                    return@execute
+                }
+                if (contenido.isBlank()) {
+                    runOnUiThread { avisar(getString(R.string.archivo_vacio)) }
+                    return@execute
+                }
+                val texto = contenido.trim()
+                val esJson = texto.startsWith("{") || texto.startsWith("[")
+                if (!esJson && DatosIO.cabeceraFacturasValida(texto)) {
+                    val facturas = DatosIO.parsearCsvFacturas(contenido)
+                    runOnUiThread {
+                        if (isDestroyed || isFinishing) return@runOnUiThread
+                        if (facturas.isEmpty()) {
+                            avisar(getString(R.string.formato_no_valido))
+                        } else {
+                            confirmarReemplazoFacturas(facturas)
+                        }
                     }
-                )
+                    return@execute
+                }
+                if (!esJson && !cabeceraCsvValida(texto)) {
+                    runOnUiThread { avisar(getString(R.string.formato_no_valido)) }
+                    return@execute
+                }
+                val ingresos = if (esJson) parsearRespaldoJson(texto) else parsearCsv(contenido)
+                runOnUiThread {
+                    if (isDestroyed || isFinishing) return@runOnUiThread
+                    if (ingresos.isEmpty()) {
+                        avisar(getString(R.string.formato_no_valido))
+                    } else {
+                        confirmarReemplazo(
+                            ingresos,
+                            if (esJson) {
+                                getString(R.string.accion_importar_json)
+                            } else {
+                                getString(R.string.accion_importar_csv)
+                            }
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "importarArchivo")
+                runOnUiThread { avisar(getString(R.string.error_importar)) }
             }
-        } catch (e: Exception) {
-            RegistroErrores.registrar(this, e, "importarArchivo")
-            avisar(getString(R.string.error_importar))
+        }
+    }
+
+    /** Tamaño en bytes del archivo, o -1 si el proveedor no lo informa. */
+    private fun tamanoDe(uri: Uri): Long {
+        return try {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.SIZE),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                val columna = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (columna >= 0 && cursor.moveToFirst() && !cursor.isNull(columna)) {
+                    cursor.getLong(columna)
+                } else {
+                    -1L
+                }
+            } ?: -1L
+        } catch (_: Exception) {
+            -1L
+        }
+    }
+
+    /** Lee el archivo como texto; devuelve null si supera el límite de bytes. */
+    private fun leerTextoLimitado(uri: Uri, limite: Int): String? {
+        val entrada = contentResolver.openInputStream(uri) ?: return null
+        return entrada.use { flujo ->
+            val buffer = ByteArrayOutputStream()
+            val trozo = ByteArray(16 * 1024)
+            var leidos = 0
+            while (true) {
+                val cantidad = flujo.read(trozo)
+                if (cantidad <= 0) break
+                leidos += cantidad
+                if (leidos > limite) return null
+                buffer.write(trozo, 0, cantidad)
+            }
+            buffer.toString(Charsets.UTF_8.name())
         }
     }
 
@@ -394,11 +500,6 @@ class MainActivity : Activity() {
         val anterior = pantalla
         pantallaAnterior = anterior
         pantalla = opcion
-        val botones = arrayOf(navInicio, navServicios, navCobros, navFacturas)
-        botones.forEachIndexed { indice, boton ->
-            boton.isSelected = indice == opcion
-        }
-        animarDockSeleccion(opcion, opcion != anterior)
 
         val vista = vistasPantalla[opcion] ?: when (opcion) {
             0 -> layoutInflater.inflate(R.layout.view_home, null).also { vistasPantalla[0] = it }
@@ -462,55 +563,129 @@ class MainActivity : Activity() {
             dialogo.setOnDismissListener { mostrarPantalla(pantalla) }
             dialogo.show()
         }
-        tarjeta.findViewById<Button>(R.id.home_btn_actualizar).setOnClickListener { vistaBoton ->
-            val boton = vistaBoton as Button
-            boton.isEnabled = false
-            boton.text = getString(R.string.actualizando_tasas)
-            TasasServicio.actualizar(applicationContext) { exito, detalle ->
-                if (!isDestroyed && !isFinishing) {
-                    boton.isEnabled = true
-                    boton.text = getString(R.string.actualizar_corto)
-                    if (exito) {
-                        actualizarVistaTasas(tarjeta)
-                        Toast.makeText(this, R.string.tasas_actualizadas, Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.error_actualizar_tasas, detalle),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+        tarjeta.findViewById<Button>(R.id.home_btn_actualizar).setOnClickListener {
+            actualizarTasas(tarjeta, manual = true)
+        }
+        if (!tasasActualizando && TasasServicio.debeActualizarAutomaticamente(this)) {
+            actualizarTasas(tarjeta, manual = false)
+        }
+    }
+
+    private fun actualizarTasas(tarjeta: View, manual: Boolean) {
+        if (tasasActualizando) return
+        tasasActualizando = true
+        actualizarVistaTasas(tarjeta)
+        TasasServicio.actualizar(applicationContext, manual) { exito, _ ->
+            tasasActualizando = false
+            if (!isDestroyed && !isFinishing) {
+                if (tarjeta.isAttachedToWindow) {
+                    actualizarVistaTasas(tarjeta)
+                }
+                if (manual) {
+                    Toast.makeText(
+                        this,
+                        if (exito) R.string.tasas_actualizadas else R.string.error_tasas_red,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
     }
 
     private fun actualizarVistaTasas(tarjeta: View) {
-        val prefs = getSharedPreferences("tasas_funerarios", MODE_PRIVATE)
-        val dolar = prefs.getFloat("tasa_dolar", 0f).toDouble()
-        val euro = prefs.getFloat("tasa_euro", 0f).toDouble()
-        val usdt = prefs.getFloat("tasa_usdt", 0f).toDouble()
-        val ultima = prefs.getString("ultima_actualizacion", "").orEmpty()
-        val timestamp = prefs.getLong("timestamp", 0L)
-        val desactualizada = dolar > 0 &&
-            System.currentTimeMillis() - timestamp > 24 * 60 * 60 * 1000L
-        tarjeta.findViewById<TextView>(R.id.home_tasa_actual).apply {
-            text = if (desactualizada) getString(R.string.tasas_desactualizadas) else getString(R.string.hace_poco)
-            setTextColor(
-                getColor(if (desactualizada) R.color.estado_pendiente else R.color.secundario)
-            )
+        val guardadas = TasasServicio.leer(this)
+        val ahora = System.currentTimeMillis()
+        val desactualizada = guardadas.dolar > 0 &&
+            (guardadas.timestamp <= 0 || ahora - guardadas.timestamp > 24 * 60 * 60 * 1000L)
+
+        val estado = tarjeta.findViewById<TextView>(R.id.home_tasa_actual)
+        val progreso = tarjeta.findViewById<ProgressBar>(R.id.home_tasa_progreso)
+        val boton = tarjeta.findViewById<Button>(R.id.home_btn_actualizar)
+
+        if (tasasActualizando) {
+            estado.text = getString(R.string.actualizando_tasas)
+            estado.setTextColor(getColor(R.color.secundario))
+            progreso.visibility = View.VISIBLE
+            boton.isEnabled = false
+            boton.text = getString(R.string.actualizando_tasas)
+        } else {
+            progreso.visibility = View.GONE
+            boton.isEnabled = true
+            boton.text = getString(R.string.actualizar_corto)
+            val (texto, color) = when {
+                guardadas.dolar <= 0 ->
+                    getString(R.string.tasas_sin_datos) to R.color.estado_pendiente
+                desactualizada ->
+                    getString(R.string.tasas_desactualizadas) to R.color.estado_pendiente
+                else ->
+                    textoTiempoRelativo(guardadas.timestamp) to R.color.secundario
+            }
+            estado.text = texto
+            estado.setTextColor(getColor(color))
         }
-        tarjeta.findViewById<TextView>(R.id.home_tasa_dolar).text =
-            if (dolar > 0) formatoTasaHome.format(dolar) else "--"
-        tarjeta.findViewById<TextView>(R.id.home_tasa_euro).text =
-            if (euro > 0) formatoTasaHome.format(euro) else "--"
-        tarjeta.findViewById<TextView>(R.id.home_tasa_usdt).text =
-            if (usdt > 0) formatoTasaHome.format(usdt) else "--"
+
+        val dolarTexto = if (guardadas.dolar > 0) formatoTasaHome.format(guardadas.dolar) else "--"
+        val euroTexto = if (guardadas.euro > 0) formatoTasaHome.format(guardadas.euro) else "--"
+        val usdtTexto = if (guardadas.usdt > 0) formatoTasaHome.format(guardadas.usdt) else "--"
+
+        tarjeta.findViewById<TextView>(R.id.home_tasa_dolar).apply {
+            text = dolarTexto
+            contentDescription = if (guardadas.dolar > 0) {
+                getString(
+                    R.string.cd_tasa_valor,
+                    getString(R.string.etiqueta_dolar_bcv),
+                    dolarTexto
+                )
+            } else {
+                getString(R.string.sin_tasa_corta)
+            }
+        }
+        tarjeta.findViewById<TextView>(R.id.home_tasa_euro).apply {
+            text = euroTexto
+            contentDescription = if (guardadas.euro > 0) {
+                getString(
+                    R.string.cd_tasa_valor,
+                    getString(R.string.etiqueta_euro_bcv),
+                    euroTexto
+                )
+            } else {
+                getString(R.string.sin_tasa_corta)
+            }
+        }
+        val etiquetaUsdt = getString(
+            if (guardadas.usdtP2p) R.string.etiqueta_usdt_p2p else R.string.etiqueta_usdt_ref
+        )
+        tarjeta.findViewById<TextView>(R.id.home_etiqueta_usdt).text = etiquetaUsdt
+        tarjeta.findViewById<TextView>(R.id.home_tasa_usdt).apply {
+            text = usdtTexto
+            contentDescription = if (guardadas.usdt > 0) {
+                getString(R.string.cd_tasa_valor, etiquetaUsdt, usdtTexto)
+            } else {
+                getString(R.string.sin_tasa_corta)
+            }
+        }
         tarjeta.findViewById<TextView>(R.id.home_ultima_actualizacion).text =
             getString(
-                R.string.ultima_actualizacion,
-                ultima.ifEmpty { getString(R.string.sin_actualizar) }
+                R.string.datos_bcv,
+                guardadas.actualizacion.ifBlank { getString(R.string.sin_actualizar) }
             )
+    }
+
+    private fun textoTiempoRelativo(timestamp: Long): String {
+        if (timestamp <= 0) return getString(R.string.sin_actualizar)
+        val minutos = ((System.currentTimeMillis() - timestamp) / 60_000L).coerceAtLeast(0L)
+        return when {
+            minutos < 1L -> getString(R.string.hace_un_momento)
+            minutos < 60L -> resources.getQuantityString(
+                R.plurals.hace_minutos,
+                minutos.toInt(),
+                minutos.toInt()
+            )
+            else -> {
+                val horas = (minutos / 60L).toInt().coerceAtLeast(1)
+                resources.getQuantityString(R.plurals.hace_horas, horas, horas)
+            }
+        }
     }
 
     private fun indiceSemana(fecha: String, hoy: Date): Int? = DatosIO.indiceSemana(fecha, hoy)
@@ -733,8 +908,11 @@ class MainActivity : Activity() {
         actualizar = {
             val consulta = buscador.text?.toString().orEmpty()
             val secuencia = ++secuenciaBusqueda
+            // los criterios se copian aquí: el worker no debe leer un filtro que la
+            // interfaz puede cambiar mientras la consulta corre
+            val criterios = filtros
             consultaExecutor.execute {
-                val datos = aplicarFiltros(base.buscar(consulta))
+                val datos = aplicarFiltros(base.buscar(consulta), criterios)
                 runOnUiThread {
                     if (isDestroyed || isFinishing) return@runOnUiThread
                     if (secuencia != secuenciaBusqueda) return@runOnUiThread
@@ -928,7 +1106,7 @@ class MainActivity : Activity() {
                             return@runOnUiThread
                         }
                         prepararRespaldo()
-                        base.insertarFactura(
+                        val idFactura = base.insertarFactura(
                             Factura(
                                 uri = uri.toString(),
                                 nombre = resultado.nombre,
@@ -938,6 +1116,11 @@ class MainActivity : Activity() {
                                 tamano = resultado.tamano
                             )
                         )
+                        if (idFactura < 0) {
+                            File(directorioFacturas(), resultado.archivo).delete()
+                            avisar(getString(R.string.error_guardar))
+                            return@runOnUiThread
+                        }
                         respaldarAutomatico()
                         actualizarFacturas?.invoke()
                         avisar(getString(R.string.factura_agregada))
@@ -1071,14 +1254,14 @@ class MainActivity : Activity() {
             pendientes.forEach { factura ->
                 val resultado = copiarFacturaAInterno(Uri.parse(factura.uri), factura.tipo)
                 if (resultado is ResultadoCopia.Ok) {
-                    base.actualizarFactura(
+                    val filas = base.actualizarFactura(
                         factura.copy(
                             archivo = resultado.archivo,
                             tamano = resultado.tamano,
                             nombre = factura.nombre.ifBlank { resultado.nombre }
                         )
                     )
-                    migradas++
+                    if (filas > 0) migradas++
                 }
             }
             if (migradas > 0) {
@@ -1107,7 +1290,7 @@ class MainActivity : Activity() {
             return
         }
         vacio.visibility = View.GONE
-        facturas.forEachIndexed { indice, factura ->
+        facturas.forEach { factura ->
             val uri = uriFactura(factura)
             val tipo = factura.tipo.ifBlank {
                 try {
@@ -1120,15 +1303,20 @@ class MainActivity : Activity() {
             val esImagen = tipo.startsWith("image/")
             val disponible = factura.archivo.isBlank() || archivoInterno(factura)?.isFile == true
             val tarjeta = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(8), dp(12), dp(8), dp(12))
-                setBackgroundResource(R.drawable.bg_tarjeta_ajuste)
-            }
-            val fila = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(10), dp(8), dp(10))
+                setBackgroundResource(R.drawable.bg_tarjeta_ajuste)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
             }
-            val icono = ImageView(this).apply {
+            val circuloIcono = android.widget.FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+                setBackgroundResource(R.drawable.bg_circulo_suave)
+            }
+            circuloIcono.addView(ImageView(this).apply {
                 setImageResource(
                     when {
                         esPdf -> R.drawable.ic_pdf_24
@@ -1136,115 +1324,123 @@ class MainActivity : Activity() {
                         else -> R.drawable.ic_baseline_insert_drive_file_24
                     }
                 )
-                layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply {
-                    setMargins(0, 0, dp(8), 0)
-                }
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    dp(22),
+                    dp(22),
+                    android.view.Gravity.CENTER
+                )
+                setColorFilter(TemaApp.colorPrimarioTexto(this@MainActivity))
+            })
+            val columna = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply { marginStart = dp(12) }
             }
             val nombre = TextView(this).apply {
                 text = factura.nombre.ifBlank { getString(R.string.factura_sin_nombre) }
                 setTextColor(getColor(R.color.texto))
                 textSize = 14f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
-            val botonAbrir = Button(this).apply {
-                text = getString(R.string.factura_abrir)
-                textSize = 12f
-                isAllCaps = false
-                setTextColor(getColor(R.color.estado_texto_secundario))
-                setBackgroundResource(R.drawable.bg_boton_secundario)
-                minimumHeight = dp(36)
-                minWidth = 0
-                stateListAnimator = null
-                setPadding(dp(12), 0, dp(12), 0)
-                contentDescription = getString(R.string.abierto)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(dp(8), 0, 0, 0) }
-                setOnClickListener {
-                    try {
-                        mostrarVistaPreviaFactura(factura)
-                    } catch (e: Exception) {
-                        avisar(getString(R.string.factura_error))
-                    }
-                }
+            val detalleTexto = when {
+                !disponible -> getString(R.string.factura_archivo_no_disponible)
+                factura.creado > 0L -> getString(
+                    R.string.factura_fecha,
+                    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                        .format(Date(factura.creado))
+                )
+                else -> ""
             }
-            val botonQuitar = Button(this).apply {
-                text = getString(R.string.quitar_factura)
-                textSize = 12f
-                isAllCaps = false
-                setTextColor(getColor(R.color.peligro))
-                setBackgroundResource(R.drawable.bg_boton_secundario)
-                minimumHeight = dp(36)
-                minWidth = 0
-                stateListAnimator = null
-                setPadding(dp(12), 0, dp(12), 0)
-                contentDescription = getString(R.string.quitar_factura)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(dp(8), 0, 0, 0) }
-                setOnClickListener {
-                    prepararRespaldo()
-                    archivoInterno(factura)?.delete()
-                    base.eliminarFactura(factura.id)
-                    respaldarAutomatico()
-                    if (factura.uri.isNotBlank()) {
-                        try {
-                            contentResolver.releasePersistableUriPermission(
-                                Uri.parse(factura.uri),
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            )
-                        } catch (_: Exception) {
-                        }
-                    }
-                    renderFacturas(vista)
-                    avisar(getString(R.string.factura_quitada))
-                }
-            }
-            fila.addView(icono)
-            fila.addView(nombre)
-            fila.addView(botonAbrir)
-            fila.addView(botonQuitar)
-            tarjeta.addView(fila)
             val detalle = TextView(this).apply {
-                text = if (!disponible) {
-                    getString(R.string.factura_archivo_no_disponible)
-                } else if (factura.creado > 0L) {
-                    getString(
-                        R.string.factura_fecha,
-                        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                            .format(Date(factura.creado))
-                    )
-                } else {
-                    ""
-                }
+                text = detalleTexto
                 setTextColor(getColor(if (disponible) R.color.secundario else R.color.peligro))
                 textSize = 12f
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
+                visibility = if (detalleTexto.isBlank()) View.GONE else View.VISIBLE
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(4) }
+                ).apply { topMargin = dp(2) }
             }
-            tarjeta.addView(detalle)
+            columna.addView(nombre)
+            columna.addView(detalle)
+
+            fun botonAccion(
+                icono: Int,
+                descripcion: String,
+                color: Int,
+                habilitado: Boolean = true,
+                accion: () -> Unit
+            ): android.widget.ImageButton = android.widget.ImageButton(this).apply {
+                setImageResource(icono)
+                contentDescription = descripcion
+                isEnabled = habilitado
+                alpha = if (habilitado) 1f else 0.4f
+                setColorFilter(color)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                background = getDrawable(R.drawable.ripple_pildora)
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+                    .apply { marginStart = dp(4) }
+                setOnClickListener { accion() }
+            }
+
+            val abrir = botonAccion(
+                R.drawable.ic_ver,
+                getString(R.string.factura_abrir),
+                TemaApp.colorPrimarioTexto(this),
+                disponible
+            ) {
+                try {
+                    mostrarVistaPreviaFactura(factura)
+                } catch (e: Exception) {
+                    avisar(getString(R.string.factura_error))
+                }
+            }
+            val compartir = botonAccion(
+                R.drawable.ic_compartir,
+                getString(R.string.compartir_factura),
+                TemaApp.colorPrimarioTexto(this),
+                disponible
+            ) {
+                compartirFactura(factura, uri, tipo)
+            }
+            val quitar = botonAccion(
+                R.drawable.ic_basura,
+                getString(R.string.quitar_factura),
+                getColor(R.color.peligro)
+            ) {
+                prepararRespaldo()
+                archivoInterno(factura)?.delete()
+                base.eliminarFactura(factura.id)
+                respaldarAutomatico()
+                if (factura.uri.isNotBlank()) {
+                    try {
+                        contentResolver.releasePersistableUriPermission(
+                            Uri.parse(factura.uri),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+                renderFacturas(vista)
+                avisar(getString(R.string.factura_quitada))
+            }
+
+            tarjeta.addView(circuloIcono)
+            tarjeta.addView(columna)
+            tarjeta.addView(abrir)
+            tarjeta.addView(compartir)
+            tarjeta.addView(quitar)
             tarjeta.alpha = 0f
             tarjeta.animate().alpha(1f).setDuration(150).start()
             contenedor.addView(tarjeta)
-            if (indice < facturas.size - 1) {
-                val separador = View(this).apply {
-                    setBackgroundColor(getColor(R.color.secundario))
-                    alpha = 0.15f
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(1)
-                    )
-                }
-                contenedor.addView(separador)
-            }
         }
     }
     private fun mostrarVistaPreviaFactura(factura: Factura) {
@@ -1263,6 +1459,10 @@ class MainActivity : Activity() {
                 else -> null
             }
             runOnUiThread {
+                if (isDestroyed || isFinishing) {
+                    imagen?.recycle()
+                    return@runOnUiThread
+                }
                 if (imagen == null) {
                     avisar(getString(R.string.factura_no_visor))
                     return@runOnUiThread
@@ -1303,6 +1503,19 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun compartirFactura(factura: Factura, uri: Uri, tipo: String) {
+        val intencion = Intent(Intent.ACTION_SEND).apply {
+            type = tipo.ifBlank { "*/*" }
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            startActivity(Intent.createChooser(intencion, getString(R.string.compartir_factura)))
+        } catch (_: android.content.ActivityNotFoundException) {
+            avisar(getString(R.string.factura_error))
+        }
+    }
+
     private fun leerImagenFactura(uri: android.net.Uri): android.graphics.Bitmap? {
         return try {
             val limites = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -1317,11 +1530,15 @@ class MainActivity : Activity() {
                 android.graphics.BitmapFactory.decodeStream(it, null, opciones)
             } ?: return null
             val rotacion = leerRotacion(uri)
-            if (rotacion == 0) crudo else {
+            if (rotacion == 0) {
+                crudo
+            } else {
                 val matriz = android.graphics.Matrix().apply { postRotate(rotacion.toFloat()) }
-                android.graphics.Bitmap.createBitmap(
+                val rotada = android.graphics.Bitmap.createBitmap(
                     crudo, 0, 0, crudo.width, crudo.height, matriz, true
                 )
+                crudo.recycle()
+                rotada
             }
         } catch (_: Exception) {
             null
@@ -1350,10 +1567,13 @@ class MainActivity : Activity() {
     }
 
     private fun leerPdfFactura(uri: android.net.Uri): android.graphics.Bitmap? {
+        var descriptor: android.os.ParcelFileDescriptor? = null
+        var renderizador: android.graphics.pdf.PdfRenderer? = null
+        var pagina: android.graphics.pdf.PdfRenderer.Page? = null
         return try {
-            val descriptor = contentResolver.openFileDescriptor(uri, "r") ?: return null
-            val renderizador = android.graphics.pdf.PdfRenderer(descriptor)
-            val pagina = renderizador.openPage(0)
+            descriptor = contentResolver.openFileDescriptor(uri, "r") ?: return null
+            renderizador = android.graphics.pdf.PdfRenderer(descriptor)
+            pagina = renderizador.openPage(0)
             val ancho = 1200
             val alto = (ancho.toFloat() * pagina.height / pagina.width).toInt().coerceAtLeast(1)
             val bitmap = android.graphics.Bitmap.createBitmap(
@@ -1366,12 +1586,13 @@ class MainActivity : Activity() {
                 null,
                 android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
             )
-            pagina.close()
-            renderizador.close()
-            descriptor.close()
             bitmap
         } catch (_: Exception) {
             null
+        } finally {
+            runCatching { pagina?.close() }
+            runCatching { renderizador?.close() }
+            runCatching { descriptor?.close() }
         }
     }
 
@@ -1559,7 +1780,11 @@ class MainActivity : Activity() {
                 abonado = 0.0
             )
             prepararRespaldo()
-            base.insertar(copia)
+            val id = base.insertar(copia)
+            if (id < 0) {
+                avisar(getString(R.string.error_guardar))
+                return@setOnClickListener
+            }
             respaldarAutomatico()
             dialogo.dismiss()
             avisar(getString(R.string.servicio_duplicado))
@@ -1592,7 +1817,7 @@ class MainActivity : Activity() {
             avisar(getString(R.string.datos_copiados))
         }
         vista.findViewById<Button>(R.id.btn_detalle_compartir).setOnClickListener {
-            compartirServicio(ingreso)
+            mostrarOpcionesCompartir(ingreso)
         }
         vista.findViewById<Button>(R.id.btn_detalle_eliminar).setOnClickListener {
             dialogo.dismiss()
@@ -1612,6 +1837,20 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun mostrarOpcionesCompartir(ingreso: Ingreso) {
+        val opciones = arrayOf(
+            getString(R.string.compartir_opcion_texto),
+            getString(R.string.compartir_opcion_pdf)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.compartir_opciones)
+            .setItems(opciones) { _, cual ->
+                if (cual == 0) compartirServicio(ingreso) else compartirServicioPdf(ingreso)
+            }
+            .setNegativeButton(R.string.cancelar, null)
+            .show()
+    }
+
     private fun compartirServicio(ingreso: Ingreso) {
         val texto = getString(
             R.string.recibo_compartir_texto,
@@ -1625,6 +1864,71 @@ class MainActivity : Activity() {
             putExtra(Intent.EXTRA_TEXT, texto)
         }
         startActivity(Intent.createChooser(intencion, getString(R.string.compartir)))
+    }
+
+    private fun compartirServicioPdf(ingreso: Ingreso) {
+        val pendiente = ingreso.pendiente()
+        val fechaServicio = DatosIO.validarFecha(ingreso.fecha)?.let {
+            try {
+                formatoFecha.parse(it)
+            } catch (_: Exception) {
+                null
+            }
+        }
+        val fechaLegible = fechaServicio?.let { formatoFechaCorta.format(it) } ?: ingreso.fecha
+        val fechaTexto = if (ingreso.horaMin >= 0) {
+            val hora = String.format(
+                Locale.getDefault(),
+                "%02d:%02d",
+                ingreso.horaMin / 60,
+                ingreso.horaMin % 60
+            )
+            "$fechaLegible · $hora"
+        } else {
+            fechaLegible
+        }
+        val montoTexto = formatoNumero.format(ingreso.monto)
+        val abonadoTexto = formatoNumero.format(ingreso.abonado)
+        val saldoTexto = formatoNumero.format(pendiente)
+        val estadoTexto = getString(if (pendiente <= 0.01) R.string.pagado else R.string.pendiente)
+        consultaExecutor.execute {
+            val archivo = try {
+                Comprobantes.generar(
+                    this,
+                    ingreso,
+                    fechaTexto,
+                    montoTexto,
+                    abonadoTexto,
+                    saldoTexto,
+                    estadoTexto
+                )
+            } catch (_: Exception) {
+                null
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (archivo == null) {
+                    avisar(getString(R.string.pdf_error))
+                    return@runOnUiThread
+                }
+                val uri = Uri.Builder()
+                    .scheme("content")
+                    .authority("$packageName.facturas")
+                    .appendPath(Comprobantes.DIRECTORIO)
+                    .appendPath(archivo.name)
+                    .build()
+                val intencion = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(Intent.createChooser(intencion, getString(R.string.compartir)))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    avisar(getString(R.string.pdf_error))
+                }
+            }
+        }
     }
 
     private fun mostrarDialogoIngreso(ingreso: Ingreso?) {
@@ -1878,7 +2182,15 @@ class MainActivity : Activity() {
             )
 
             prepararRespaldo()
-            if (ingreso == null) base.insertar(nuevo) else base.actualizar(nuevo)
+            val ok = if (ingreso == null) {
+                base.insertar(nuevo) >= 0
+            } else {
+                base.actualizar(nuevo) > 0
+            }
+            if (!ok) {
+                avisar(getString(R.string.error_guardar))
+                return@setOnClickListener
+            }
             respaldarAutomatico()
             avisar(getString(R.string.servicio_guardado))
             dialogo.dismiss()
@@ -2002,10 +2314,11 @@ class MainActivity : Activity() {
                 "respaldar" -> respaldarAhora()
                 "ayuda" -> mostrarAyuda()
                 "exportar" -> exportarCsv()
+                "instantanea" -> guardarInstantaneaManual()
                 "importar" -> importarCsv()
-                "importar_json" -> importarCsv()
                 "importar_zip" -> importarZip()
                 "restaurar" -> restaurarRespaldo()
+                "restaurar_externo" -> restaurarDesdeCopiaExterna()
                 "reporte" -> generarReporte()
                 "errores" -> mostrarErrores()
             }
@@ -2019,61 +2332,7 @@ class MainActivity : Activity() {
         finish()
     }
 
-    private fun aplicarEstiloDock() {
-        barraInferior.setBackgroundResource(R.drawable.bg_dock_pildora)
-        (barraInferior.layoutParams as? LinearLayout.LayoutParams)?.let { parametros ->
-            parametros.setMargins(dp(16), 0, dp(16), dp(8))
-            parametros.height = dp(72)
-            barraInferior.layoutParams = parametros
-        }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            barraInferior.elevation = dp(10).toFloat()
-            barraInferior.outlineProvider = ViewOutlineProvider.BACKGROUND
-            barraInferior.clipToOutline = true
-        }
-        val botones = arrayOf(navInicio, navServicios, navCobros, navFacturas)
-        botones.forEachIndexed { indice, boton ->
-            boton.setBackgroundResource(R.drawable.bg_dock_item_pildora)
-            boton.setTextColor(resources.getColorStateList(R.color.dock_texto_pildora, theme))
-            boton.isSelected = indice == pantalla
-            indicadoresDock[indice].setBackgroundResource(R.drawable.bg_indicador_dock_claro)
-            val contenedor = boton.parent as? View ?: return@forEachIndexed
-            (contenedor.layoutParams as? LinearLayout.LayoutParams)?.let { parametros ->
-                parametros.height = resources.getDimensionPixelSize(R.dimen.tamano_tacto)
-                parametros.setMargins(if (indice == 0) 0 else dp(8), 0, 0, 0)
-                contenedor.layoutParams = parametros
-            }
-            boton.elevation = 0f
-        }
-        AnimacionApp.entrada(barraInferior)
-        animarDockSeleccion(pantalla, false)
-    }
-
     private fun dp(valor: Int): Int = (valor * resources.displayMetrics.density).toInt()
-
-    private fun animarDockSeleccion(opcion: Int, animar: Boolean) {
-        indicadoresDock.forEachIndexed { indice, indicador ->
-            if (indice == opcion) {
-                if (animar) {
-                    AnimacionApp.dock(indicador, true)
-                } else {
-                    indicador.animate().cancel()
-                    indicador.alpha = 1f
-                    indicador.scaleX = 1f
-                    indicador.translationY = 0f
-                }
-            } else {
-                if (animar) {
-                    AnimacionApp.dock(indicador, false)
-                } else {
-                    indicador.animate().cancel()
-                    indicador.alpha = 0f
-                    indicador.scaleX = 0.6f
-                    indicador.translationY = 0f
-                }
-            }
-        }
-    }
 
     private fun animarTarjetas(vista: View) {
         vista.post {
@@ -2308,25 +2567,32 @@ class MainActivity : Activity() {
         mostrarBienvenida()
     }
 
+    @SuppressLint("NewApi")
     private fun biometriaDisponible(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val manejador = getSystemService(BiometricManager::class.java) ?: return false
-        return manejador.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
-            BiometricManager.BIOMETRIC_SUCCESS
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            manejador.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
+                BiometricManager.BIOMETRIC_SUCCESS
+        } else {
+            @Suppress("DEPRECATION")
+            manejador.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
+        }
     }
 
+    @SuppressLint("NewApi")
     private fun autenticarBiometria(alExito: () -> Unit) {
         val prompt = BiometricPrompt.Builder(this)
             .setTitle(getString(R.string.app_name))
             .setSubtitle(getString(R.string.confirma_tu_identidad))
             .setNegativeButton(
                 getString(R.string.usar_pin),
-                Executors.newSingleThreadExecutor()
+                executorBiometria
             ) { _: DialogInterface, _: Int -> }
             .build()
         prompt.authenticate(
             CancellationSignal(),
-            Executors.newSingleThreadExecutor(),
+            executorBiometria,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(
                     resultado: BiometricPrompt.AuthenticationResult
@@ -2448,21 +2714,21 @@ class MainActivity : Activity() {
         filtros.empresa.isNotBlank()
     ).count { it }
 
-    private fun aplicarFiltros(datos: List<Ingreso>): List<Ingreso> {
+    private fun aplicarFiltros(datos: List<Ingreso>, criterios: Filtros): List<Ingreso> {
         var resultado = datos
-        if (filtros.estado == "Pagados") resultado = resultado.filter { it.estaPagado() }
-        if (filtros.estado == "Pendientes") resultado = resultado.filter { !it.estaPagado() }
-        if (filtros.tipo != "Todos") resultado = resultado.filter { it.tipo == filtros.tipo }
-        if (filtros.desde.isNotBlank()) resultado = resultado.filter { it.fecha >= filtros.desde }
-        if (filtros.hasta.isNotBlank()) resultado = resultado.filter { it.fecha <= filtros.hasta }
-        if (filtros.empresa.isNotBlank()) {
-            resultado = resultado.filter { it.empresa == filtros.empresa }
+        if (criterios.estado == "Pagados") resultado = resultado.filter { it.estaPagado() }
+        if (criterios.estado == "Pendientes") resultado = resultado.filter { !it.estaPagado() }
+        if (criterios.tipo != "Todos") resultado = resultado.filter { it.tipo == criterios.tipo }
+        if (criterios.desde.isNotBlank()) resultado = resultado.filter { it.fecha >= criterios.desde }
+        if (criterios.hasta.isNotBlank()) resultado = resultado.filter { it.fecha <= criterios.hasta }
+        if (criterios.empresa.isNotBlank()) {
+            resultado = resultado.filter { it.empresa == criterios.empresa }
         }
-        if (filtros.periodo == "mes") {
+        if (criterios.periodo == "mes") {
             val mes = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
             resultado = resultado.filter { it.fecha.startsWith(mes) }
         }
-        return when (filtros.orden) {
+        return when (criterios.orden) {
             "Fecha antigua" -> resultado.sortedBy { it.fecha }
             "Monto mayor" -> resultado.sortedByDescending { it.monto }
             "Monto menor" -> resultado.sortedBy { it.monto }
@@ -2587,46 +2853,110 @@ class MainActivity : Activity() {
         .replace("'", "&#39;")
 
     private fun avisar(texto: String) {
-        Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
+        runOnUiThread { Toast.makeText(this, texto, Toast.LENGTH_SHORT).show() }
     }
 
+    /**
+     * Tarea de arranque: lee la base, escribe los respaldos internos y publica las
+     * copias de Descargas. Va fuera del hilo principal porque hacía E/S pesada al
+     * abrir la app.
+     */
     private fun inicializarRespaldo() {
-        if (respaldoVencido()) respaldarAutomatico()
-        val anterior = File(filesDir, Respaldos.ANTERIOR)
-        if (!anterior.exists()) {
-            File(filesDir, Respaldos.ARCHIVO).copyTo(anterior, overwrite = true)
-        }
-        val facturas = File(filesDir, Respaldos.FACTURAS)
-        val anteriorFacturas = File(filesDir, Respaldos.FACTURAS_ANTERIOR)
-        if (!anteriorFacturas.exists() && facturas.exists()) {
-            facturas.copyTo(anteriorFacturas, overwrite = true)
-        }
-        if (!facturas.exists() ||
-            !facturas.readText(Charsets.UTF_8).lineSequence().firstOrNull()
-                .orEmpty().contains("archivo")
-        ) {
-            respaldarAutomatico()
-        }
-        migrarFacturasLegacy()
-        exportarRespaldoExterno()
-    }
-
-    private fun respaldoVencido(): Boolean {
-        val meta = File(filesDir, Respaldos.META)
-        if (!meta.exists()) return true
-        return try {
-            val fecha = JSONObject(meta.readText(Charsets.UTF_8)).optLong("fecha", 0L)
-            fecha <= 0L || System.currentTimeMillis() - fecha > 86_400_000L
-        } catch (_: Exception) {
-            true
+        if (isDestroyed || isFinishing) return
+        consultaExecutor.execute {
+            try {
+                limpiarRespaldosPendientes()
+                respaldarAutomatico()
+                // la copia anterior solo se crea si no existe: guarda el estado previo a la
+                // última edición y debe sobrevivir al reinicio de la app
+                if (!File(filesDir, Respaldos.ANTERIOR).exists()) {
+                    copiarRespaldoSiExiste(Respaldos.ARCHIVO, Respaldos.ANTERIOR)
+                }
+                val facturas = File(filesDir, Respaldos.FACTURAS)
+                if (!File(filesDir, Respaldos.FACTURAS_ANTERIOR).exists() && facturas.exists()) {
+                    copiarRespaldoSiExiste(Respaldos.FACTURAS, Respaldos.FACTURAS_ANTERIOR)
+                }
+                if (!facturas.exists() ||
+                    !facturas.readText(Charsets.UTF_8).lineSequence().firstOrNull()
+                        .orEmpty().contains("archivo")
+                ) {
+                    respaldarAutomatico()
+                }
+                migrarFacturasLegacy()
+                exportarRespaldoExterno()
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "inicializarRespaldo")
+            }
         }
     }
 
     private fun respaldarAhora() {
-        respaldarAutomatico()
-        exportarRespaldoExterno()
-        val registros = base.todos().size
-        avisar(getString(R.string.respaldo_realizado, registros))
+        if (isDestroyed || isFinishing) return
+        consultaExecutor.execute {
+            try {
+                val datos = base.todos()
+                if (datos.isEmpty()) {
+                    runOnUiThread { avisar(getString(R.string.sin_datos_para_copiar)) }
+                    return@execute
+                }
+                respaldarAutomatico()
+                val csvOk = exportarArchivoExternoSync(Respaldos.ARCHIVO, Respaldos.EXTERNO_CSV)
+                val zipOk = exportarZipCompletoSync(Respaldos.EXTERNO_ZIP)
+                val publicado = csvOk && zipOk
+                runOnUiThread {
+                    if (isDestroyed || isFinishing) return@runOnUiThread
+                    avisar(
+                        getString(
+                            if (publicado) {
+                                R.string.respaldo_realizado
+                            } else {
+                                R.string.no_se_pudo_actualizar_respaldo
+                            },
+                            datos.size
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "respaldarAhora")
+                runOnUiThread {
+                    if (isDestroyed || isFinishing) return@runOnUiThread
+                    avisar(getString(R.string.no_se_pudo_actualizar_respaldo))
+                }
+            }
+        }
+    }
+
+    private fun exportarArchivoExternoSync(archivo: String, nombre: String): Boolean {
+        return try {
+            val origen = File(filesDir, archivo)
+            if (!origen.exists()) return false
+            val contenido = origen.readText(Charsets.UTF_8)
+            val registros = contenido.lineSequence().count { it.isNotBlank() } - 1
+            if (registros <= 0) return false
+            publicarArchivo(origen, nombre, mimeDeNombre(nombre))
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "exportarArchivoExternoSync")
+            false
+        }
+    }
+
+    private fun exportarZipCompletoSync(copiaEstable: String): Boolean {
+        if (exportandoZip) return false
+        exportandoZip = true
+        var temporal: File? = null
+        try {
+            val datos = base.todos()
+            if (datos.isEmpty()) return false
+            temporal = construirZipCompleto()
+            if (temporal == null) return false
+            return publicarArchivo(temporal, copiaEstable, "application/zip")
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "exportarZipCompletoSync")
+            return false
+        } finally {
+            temporal?.delete()
+            exportandoZip = false
+        }
     }
 
     private fun versionActual(): String = try {
@@ -2635,20 +2965,25 @@ class MainActivity : Activity() {
         getString(R.string.respaldo_version_desconocida)
     }
 
+    /**
+     * Guarda la copia anterior antes de mutar la base. Si el copiado falla (disco lleno,
+     * permisos) no se interrumpe la edición: se registra el fallo y se sigue.
+     */
     private fun prepararRespaldo() {
-        val actual = File(filesDir, Respaldos.ARCHIVO)
-        if (actual.exists()) {
-            actual.copyTo(File(filesDir, Respaldos.ANTERIOR), overwrite = true)
-        }
-        val meta = File(filesDir, Respaldos.META)
-        if (meta.exists()) {
-            meta.copyTo(File(filesDir, Respaldos.META_ANTERIOR), overwrite = true)
-        }
-        val facturas = File(filesDir, Respaldos.FACTURAS)
-        if (facturas.exists()) {
-            facturas.copyTo(File(filesDir, Respaldos.FACTURAS_ANTERIOR), overwrite = true)
-        }
+        copiarRespaldoSiExiste(Respaldos.ARCHIVO, Respaldos.ANTERIOR)
+        copiarRespaldoSiExiste(Respaldos.META, Respaldos.META_ANTERIOR)
+        copiarRespaldoSiExiste(Respaldos.FACTURAS, Respaldos.FACTURAS_ANTERIOR)
         respaldarAutomatico()
+    }
+
+    private fun copiarRespaldoSiExiste(origen: String, destino: String) {
+        val archivo = File(filesDir, origen)
+        if (!archivo.exists()) return
+        try {
+            archivo.copyTo(File(filesDir, destino), overwrite = true)
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "copiarRespaldo $origen")
+        }
     }
 
     private fun respaldarAutomatico() {
@@ -2674,11 +3009,11 @@ class MainActivity : Activity() {
     }
 
     private fun exportarRespaldoExterno() {
-        exportarArchivoExterno(Respaldos.ARCHIVO, "FunePro-respaldo-")
-        exportarZipCompleto()
+        exportarArchivoExterno(Respaldos.ARCHIVO, Respaldos.EXTERNO_CSV)
+        exportarZipCompleto(Respaldos.EXTERNO_ZIP)
     }
 
-    private fun exportarZipCompleto() {
+    private fun exportarZipCompleto(copiaEstable: String) {
         if (exportandoZip) return
         exportandoZip = true
         consultaExecutor.execute {
@@ -2686,29 +3021,9 @@ class MainActivity : Activity() {
             try {
                 val datos = base.todos()
                 if (datos.isEmpty()) return@execute
-                val csvServicios = File(filesDir, Respaldos.ARCHIVO)
-                if (!csvServicios.isFile) return@execute
-                val csvFacturas = File(filesDir, Respaldos.FACTURAS)
-                val meta = File(filesDir, Respaldos.META)
-                val nombre = "FunePro-completo-" +
-                    SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) + ".zip"
-                temporal = File(cacheDir, "respaldo_completo.zip")
-                ZipOutputStream(BufferedOutputStream(FileOutputStream(temporal))).use { zip ->
-                    fun agregar(ruta: String, archivo: File) {
-                        if (!archivo.isFile) return
-                        zip.putNextEntry(ZipEntry(ruta))
-                        archivo.inputStream().use { it.copyTo(zip) }
-                        zip.closeEntry()
-                    }
-                    agregar("servicios.csv", csvServicios)
-                    agregar("facturas.csv", csvFacturas)
-                    agregar("meta.json", meta)
-                    base.facturas().forEach { factura ->
-                        val archivo = archivoInterno(factura) ?: return@forEach
-                        if (archivo.isFile) agregar("facturas/${archivo.name}", archivo)
-                    }
-                }
-                publicarZip(temporal, nombre)
+                temporal = construirZipCompleto()
+                if (temporal == null) return@execute
+                publicarArchivo(temporal, copiaEstable, "application/zip")
             } catch (e: Exception) {
                 RegistroErrores.registrar(this, e, "exportarZipCompleto")
             } finally {
@@ -2718,35 +3033,85 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun publicarZip(origen: File, nombre: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            val existente = contentResolver.query(
-                coleccion,
-                arrayOf(MediaStore.Downloads._ID),
-                "${MediaStore.Downloads.DISPLAY_NAME} = ?",
-                arrayOf(nombre),
-                null
-            )?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    ContentUris.withAppendedId(coleccion, cursor.getLong(0))
-                } else {
-                    null
-                }
+    private fun construirZipCompleto(): File? {
+        val csvServicios = File(filesDir, Respaldos.ARCHIVO)
+        if (!csvServicios.isFile) return null
+        val csvFacturas = File(filesDir, Respaldos.FACTURAS)
+        val meta = File(filesDir, Respaldos.META)
+        val temporal = File(cacheDir, "respaldo_completo.zip")
+        ZipOutputStream(BufferedOutputStream(FileOutputStream(temporal))).use { zip ->
+            fun agregar(ruta: String, archivo: File) {
+                if (!archivo.isFile) return
+                zip.putNextEntry(ZipEntry(ruta))
+                archivo.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
             }
-            val destino = existente ?: contentResolver.insert(
-                coleccion,
-                ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, nombre)
-                    put(MediaStore.Downloads.MIME_TYPE, "application/zip")
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-            ) ?: return
-            contentResolver.openOutputStream(destino, "wt")?.use { salida ->
-                origen.inputStream().use { it.copyTo(salida) }
+            agregar("servicios.csv", csvServicios)
+            agregar("facturas.csv", csvFacturas)
+            agregar("meta.json", meta)
+            base.facturas().forEach { factura ->
+                val archivo = archivoInterno(factura) ?: return@forEach
+                if (archivo.isFile) agregar("facturas/${archivo.name}", archivo)
             }
-            if (existente == null) {
+        }
+        return temporal
+    }
+
+    /** Copia instantánea con fecha y hora: solo se crea cuando el usuario la pide. */
+    private fun guardarInstantaneaManual() {
+        if (exportandoInstantanea) return
+        exportandoInstantanea = true
+        respaldarAutomatico()
+        consultaExecutor.execute {
+            var temporal: File? = null
+            try {
+                val datos = base.todos()
+                if (datos.isEmpty()) {
+                    runOnUiThread { avisar(getString(R.string.sin_datos_para_copiar)) }
+                    return@execute
+                }
+                val marca = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                var guardada = false
+                val csv = File(filesDir, Respaldos.ARCHIVO)
+                if (csv.isFile) {
+                    guardada = publicarArchivo(csv, "FunePro-respaldo-$marca.csv", "text/csv")
+                }
+                temporal = construirZipCompleto()
+                if (temporal != null) {
+                    guardada = publicarArchivo(
+                        temporal,
+                        "FunePro-completo-$marca.zip",
+                        "application/zip"
+                    ) || guardada
+                }
+                runOnUiThread {
+                    avisar(
+                        getString(
+                            if (guardada) R.string.instantanea_guardada
+                            else R.string.instantanea_fallida
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "guardarInstantaneaManual")
+                runOnUiThread { avisar(getString(R.string.instantanea_fallida)) }
+            } finally {
+                temporal?.delete()
+                exportandoInstantanea = false
+            }
+        }
+    }
+
+    private fun escribirEnMediaStore(
+        destino: Uri,
+        insertado: Boolean,
+        escribir: (OutputStream) -> Unit
+    ) {
+        try {
+            val salida = contentResolver.openOutputStream(destino, "wt")
+                ?: throw IOException("No se pudo abrir el archivo en MediaStore")
+            salida.use { escribir(it) }
+            if (insertado) {
                 contentResolver.update(
                     destino,
                     ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
@@ -2754,97 +3119,171 @@ class MainActivity : Activity() {
                     null
                 )
             }
-            rotarRespaldosExternos(coleccion, "FunePro-completo-")
-        } else {
-            val directorio = Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_DOWNLOADS
-            )
-            directorio.mkdirs()
-            origen.copyTo(File(directorio, nombre), overwrite = true)
-            directorio.listFiles { candidato ->
-                candidato.name.startsWith("FunePro-completo-")
-            }?.sortedByDescending { it.name }?.drop(14)?.forEach { it.delete() }
+        } catch (e: Exception) {
+            if (insertado) {
+                try {
+                    contentResolver.delete(destino, null, null)
+                } catch (_: Exception) {
+                    // la fila pendiente queda huérfana; se limpia al siguiente arranque
+                }
+            }
+            throw e
         }
     }
 
-    private fun exportarArchivoExterno(archivo: String, prefijo: String) {
+    private fun limpiarRespaldosPendientes() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        try {
+            val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val limite = System.currentTimeMillis() / 1000L - 3600L
+            val ids = mutableListOf<Long>()
+            contentResolver.query(
+                coleccion,
+                arrayOf(
+                    MediaStore.Downloads._ID,
+                    MediaStore.Files.FileColumns.DATE_MODIFIED
+                ),
+                "${MediaStore.Downloads.IS_PENDING} = 1 AND (" +
+                    "${MediaStore.Downloads.DISPLAY_NAME} LIKE ? OR " +
+                    "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?)",
+                arrayOf("FunePro-%", ".pending-%"),
+                null
+            )?.use { cursor ->
+                val columnaId = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                val columnaFecha =
+                    cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
+                while (cursor.moveToNext()) {
+                    val fecha = cursor.getLong(columnaFecha)
+                    if (fecha <= 0L || fecha <= limite) {
+                        ids.add(cursor.getLong(columnaId))
+                    }
+                }
+            }
+            ids.forEach { id ->
+                contentResolver.delete(ContentUris.withAppendedId(coleccion, id), null, null)
+            }
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "limpiarRespaldosPendientes")
+        }
+    }
+
+    private fun buscarEnDescargas(coleccion: Uri, nombre: String): Pair<Uri, Boolean>? {
+        return contentResolver.query(
+            coleccion,
+            arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.IS_PENDING),
+            "${MediaStore.Downloads.DISPLAY_NAME} = ?",
+            arrayOf(nombre),
+            null
+        )?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID))
+            val pendiente = cursor.getInt(
+                cursor.getColumnIndexOrThrow(MediaStore.Downloads.IS_PENDING)
+            ) == 1
+            ContentUris.withAppendedId(coleccion, id) to pendiente
+        }
+    }
+
+    /** Uri donde escribir: la fila existente con ese nombre o una nueva pendiente. */
+    private fun destinoEnDescargas(
+        coleccion: Uri,
+        nombre: String,
+        mimeType: String
+    ): Pair<Uri, Boolean>? {
+        var encontrado = buscarEnDescargas(coleccion, nombre)
+        if (encontrado == null) {
+            // variantes que MIUI dejó ("archivo (1).csv"), nunca otras extensiones
+            val extension = nombre.substringAfterLast('.', "")
+            val baseNombre = nombre.substringBeforeLast('.', "")
+            encontrado = contentResolver.query(
+                coleccion,
+                arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.IS_PENDING),
+                "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?",
+                arrayOf("$baseNombre%.$extension"),
+                null
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID))
+                val pendiente = cursor.getInt(
+                    cursor.getColumnIndexOrThrow(MediaStore.Downloads.IS_PENDING)
+                ) == 1
+                ContentUris.withAppendedId(coleccion, id) to pendiente
+            }
+        }
+        val destino = encontrado?.first ?: contentResolver.insert(
+            coleccion,
+            ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+        ) ?: return null
+        return destino to (encontrado?.second ?: true)
+    }
+
+    /**
+     * Publica un archivo en Descargas. Si ya existe con ese nombre se reescribe encima;
+     * nunca se crea un archivo nuevo por cada copia.
+     */
+    private fun publicarArchivo(origen: File, nombre: String, mimeType: String): Boolean {
+        return try {
+            // el origen se lee completo antes de abrir el destino: si la lectura falla,
+            // la copia anterior de Descargas no queda truncada
+            publicarBytes(nombre, origen.readBytes(), mimeType)
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "publicarArchivo $nombre")
+            false
+        }
+    }
+
+    /** Igual que [publicarArchivo] pero con el contenido ya en memoria. */
+    private fun publicarBytes(nombre: String, bytes: ByteArray, mimeType: String): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val destino = destinoEnDescargas(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    nombre,
+                    mimeType
+                ) ?: return false
+                escribirEnMediaStore(destino.first, destino.second) { salida ->
+                    salida.write(bytes)
+                }
+            } else {
+                val directorio = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS
+                )
+                directorio.mkdirs()
+                val destino = File(directorio, nombre)
+                destino.writeBytes(bytes)
+                MediaScannerConnection.scanFile(
+                    this,
+                    arrayOf(destino.absolutePath),
+                    arrayOf(mimeType),
+                    null
+                )
+            }
+            true
+        } catch (e: Exception) {
+            RegistroErrores.registrar(this, e, "publicarBytes $nombre")
+            false
+        }
+    }
+
+    private fun mimeDeNombre(nombre: String): String =
+        if (nombre.endsWith(".csv", true)) "text/csv" else "application/zip"
+
+    /** Publica la copia de nombre fijo: se reescribe encima, nunca crea un archivo nuevo. */
+    private fun exportarArchivoExterno(archivo: String, nombre: String) {
         try {
             val origen = File(filesDir, archivo)
             if (!origen.exists()) return
             val contenido = origen.readText(Charsets.UTF_8)
             val registros = contenido.lineSequence().count { it.isNotBlank() } - 1
             if (registros <= 0) return
-            val nombre = prefijo +
-                SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) + ".csv"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val coleccion = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-                val existente = contentResolver.query(
-                    coleccion,
-                    arrayOf(MediaStore.Downloads._ID),
-                    "${MediaStore.Downloads.DISPLAY_NAME} = ?",
-                    arrayOf(nombre),
-                    null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        ContentUris.withAppendedId(coleccion, cursor.getLong(0))
-                    } else {
-                        null
-                    }
-                }
-                val destino = existente ?: contentResolver.insert(
-                    coleccion,
-                    ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, nombre)
-                        put(MediaStore.Downloads.MIME_TYPE, "text/csv")
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                        put(MediaStore.Downloads.IS_PENDING, 1)
-                    }
-                ) ?: return
-                contentResolver.openOutputStream(destino, "wt")?.use { salida ->
-                    salida.write(contenido.toByteArray(Charsets.UTF_8))
-                }
-                if (existente == null) {
-                    contentResolver.update(
-                        destino,
-                        ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
-                        null,
-                        null
-                    )
-                }
-                rotarRespaldosExternos(coleccion, prefijo)
-            } else {
-                val directorio = Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS
-                )
-                directorio.mkdirs()
-                File(directorio, nombre).writeText(contenido, Charsets.UTF_8)
-                directorio.listFiles { candidato -> candidato.name.startsWith(prefijo) }
-                    ?.sortedByDescending { it.name }
-                    ?.drop(14)
-                    ?.forEach { it.delete() }
-            }
+            publicarArchivo(origen, nombre, mimeDeNombre(nombre))
         } catch (e: Exception) {
-            RegistroErrores.registrar(this, e, "exportarRespaldoExterno")
-        }
-    }
-
-    private fun rotarRespaldosExternos(coleccion: Uri, prefijo: String) {
-        try {
-            val ids = mutableListOf<Long>()
-            contentResolver.query(
-                coleccion,
-                arrayOf(MediaStore.Downloads._ID),
-                "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?",
-                arrayOf("$prefijo%"),
-                "${MediaStore.Downloads.DISPLAY_NAME} DESC"
-            )?.use { cursor ->
-                while (cursor.moveToNext()) ids.add(cursor.getLong(0))
-            }
-            ids.drop(14).forEach { id ->
-                contentResolver.delete(ContentUris.withAppendedId(coleccion, id), null, null)
-            }
-        } catch (e: Exception) {
-            RegistroErrores.registrar(this, e, "rotarRespaldosExternos")
+            RegistroErrores.registrar(this, e, "exportarArchivoExterno")
         }
     }
 
@@ -2885,9 +3324,15 @@ class MainActivity : Activity() {
 
     private fun cabeceraCsvValida(texto: String): Boolean = DatosIO.cabeceraCsvValida(texto)
 
+    /** Exporta el CSV sobre la copia de nombre fijo: se reescribe, no crea un archivo nuevo. */
     private fun exportarCsv() {
         try {
-            val contenido = construirCsv(base.todos())
+            val datos = base.todos()
+            if (datos.isEmpty()) {
+                avisar(getString(R.string.sin_datos_para_copiar))
+                return
+            }
+            val contenido = construirCsv(datos)
             if (!cabeceraCsvValida(contenido)) {
                 RegistroErrores.registrar(
                     this,
@@ -2897,64 +3342,28 @@ class MainActivity : Activity() {
                 avisar(getString(R.string.formato_no_valido))
                 return
             }
-            val nombre = "IngresosFunerarios-" +
-                SimpleDateFormat("yyyyMMdd-HHmmss", Locale.getDefault()).format(Date()) + ".csv"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val valores = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, nombre)
-                    put(MediaStore.Downloads.MIME_TYPE, "text/csv")
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, valores)
-                if (uri == null) {
-                    RegistroErrores.registrar(
-                        this,
-                        IllegalStateException("MediaStore devolvió null"),
-                        "exportarCsv"
-                    )
-                    avisar(getString(R.string.no_se_pudo_crear_archivo))
-                    return
-                }
-                val salida = contentResolver.openOutputStream(uri)
-                if (salida == null) {
-                    RegistroErrores.registrar(
-                        this,
-                        IllegalStateException("No se pudo abrir OutputStream"),
-                        "exportarCsv"
-                    )
-                    avisar(getString(R.string.no_se_pudo_escribir_archivo))
-                    return
-                }
-                salida.use { it.write(contenido.toByteArray(Charsets.UTF_8)) }
-                val listo = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
-                contentResolver.update(uri, listo, null, null)
-                avisar(getString(R.string.csv_exportado))
-            } else {
-                if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
-                    PackageManager.PERMISSION_GRANTED
-                ) {
-                    exportarTrasPermiso = true
-                    requestPermissions(
-                        arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                        CODIGO_PERMISO
-                    )
-                    return
-                }
-                val directorio = Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                exportarTrasPermiso = true
+                requestPermissions(
+                    arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    CODIGO_PERMISO
                 )
-                directorio.mkdirs()
-                val archivo = File(directorio, nombre)
-                archivo.writeText(contenido, Charsets.UTF_8)
-                MediaScannerConnection.scanFile(
-                    this,
-                    arrayOf(archivo.absolutePath),
-                    arrayOf("text/csv"),
-                    null
-                )
-                avisar(getString(R.string.csv_exportado))
+                return
             }
+            val publicado = publicarBytes(
+                Respaldos.EXTERNO_CSV,
+                contenido.toByteArray(Charsets.UTF_8),
+                "text/csv"
+            )
+            avisar(
+                getString(
+                    if (publicado) R.string.csv_exportado
+                    else R.string.no_se_pudo_escribir_archivo
+                )
+            )
         } catch (e: Exception) {
             RegistroErrores.registrar(this, e, "exportarCsv")
             avisar(getString(R.string.error_exportar))
@@ -3044,6 +3453,39 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun restaurarDesdeCopiaExterna() {
+        consultaExecutor.execute {
+            val origen = Respaldos.abrirCopiaExterna(this, Respaldos.EXTERNO_ZIP, MAX_ZIP)
+            if (origen == null) {
+                runOnUiThread { avisar(getString(R.string.copia_externa_inexistente)) }
+                return@execute
+            }
+            val extraido = File(cacheDir, "zip_extraido")
+            val resultado = try {
+                extraido.deleteRecursively()
+                val (servicios, facturas) = extraerZip(origen, extraido)
+                if (servicios.isEmpty()) null else RespaldoZip(servicios, facturas, extraido)
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "restaurarDesdeCopiaExterna")
+                null
+            } finally {
+                origen.delete()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    extraido.deleteRecursively()
+                    return@runOnUiThread
+                }
+                if (resultado == null) {
+                    extraido.deleteRecursively()
+                    avisar(getString(R.string.zip_invalido))
+                } else {
+                    confirmarImportacionZip(resultado)
+                }
+            }
+        }
+    }
+
     private fun copiarArchivoLimitado(uri: Uri, destino: File, limite: Long) {
         val entrada = contentResolver.openInputStream(uri)
             ?: throw IOException("Sin entrada para el ZIP")
@@ -3103,6 +3545,9 @@ class MainActivity : Activity() {
         }
         val csvServicios = File(destino, "servicios.csv")
         if (!csvServicios.isFile) throw IOException("Sin servicios.csv")
+        if (csvServicios.length() > MAX_IMPORT.toLong()) {
+            throw IOException("servicios.csv supera el límite de 10 MB")
+        }
         val textoServicios = csvServicios.readText(Charsets.UTF_8)
         if (!DatosIO.cabeceraCsvValida(textoServicios)) {
             throw IOException("Cabecera de servicios no valida")
@@ -3111,12 +3556,14 @@ class MainActivity : Activity() {
         if (servicios.isEmpty()) throw IOException("Servicios vacios")
         val csvFacturas = File(destino, "facturas.csv")
         val facturas = if (csvFacturas.isFile) {
-            val textoFacturas = csvFacturas.readText(Charsets.UTF_8)
-            if (DatosIO.cabeceraFacturasValida(textoFacturas)) {
-                DatosIO.parsearCsvFacturas(textoFacturas)
-            } else {
-                emptyList()
+            if (csvFacturas.length() > MAX_IMPORT.toLong()) {
+                throw IOException("facturas.csv supera el límite de 10 MB")
             }
+            val textoFacturas = csvFacturas.readText(Charsets.UTF_8)
+            if (!DatosIO.cabeceraFacturasValida(textoFacturas)) {
+                throw IOException("Cabecera de facturas no valida")
+            }
+            DatosIO.parsearCsvFacturas(textoFacturas)
         } else {
             emptyList()
         }
@@ -3160,37 +3607,52 @@ class MainActivity : Activity() {
     }
 
     private fun aplicarRespaldoZip(respaldo: RespaldoZip) {
-        try {
+        if (isDestroyed || isFinishing) return
+        consultaExecutor.execute {
             val destinoDir = directorioFacturas()
             val origenDir = File(respaldo.extraido, "facturas")
-            respaldo.facturas.forEach { factura ->
-                if (factura.archivo.isBlank() ||
-                    !FacturasProvider.nombreArchivoSeguro(factura.archivo)
-                ) {
-                    return@forEach
+            val stagingDir = File(cacheDir, "staging_facturas_${System.currentTimeMillis()}")
+            stagingDir.mkdirs()
+            try {
+                val facturasConArchivo = mutableListOf<Pair<Factura, File>>()
+                respaldo.facturas.forEach { factura ->
+                    if (factura.archivo.isBlank() ||
+                        !FacturasProvider.nombreArchivoSeguro(factura.archivo)
+                    ) return@forEach
+                    val origen = File(origenDir, factura.archivo)
+                    if (origen.isFile) {
+                        val staging = File(stagingDir, factura.archivo)
+                        origen.copyTo(staging, overwrite = true)
+                        facturasConArchivo.add(factura to staging)
+                    }
                 }
-                val origen = File(origenDir, factura.archivo)
-                if (origen.isFile) {
-                    origen.copyTo(File(destinoDir, factura.archivo), overwrite = true)
-                }
-            }
-            prepararRespaldo()
-            base.reemplazarTodo(
-                respaldo.servicios.mapIndexed { indice, ingreso ->
+                val serviciosConId = respaldo.servicios.mapIndexed { indice, ingreso ->
                     ingreso.copy(id = indice + 1L)
                 }
-            )
-            base.reemplazarFacturas(respaldo.facturas)
-            limpiarFacturasHuerfanas(respaldo.facturas)
-            respaldarAutomatico()
-            actualizarFacturas?.invoke()
-            mostrarPantalla(pantalla)
-            avisar(getString(R.string.respaldo_zip_importado))
-        } catch (e: Exception) {
-            RegistroErrores.registrar(this, e, "aplicarRespaldoZip")
-            avisar(getString(R.string.error_importar))
-        } finally {
-            respaldo.extraido.deleteRecursively()
+                prepararRespaldo()
+                base.reemplazarTodoYFacturas(serviciosConId, respaldo.facturas)
+                facturasConArchivo.forEach { (factura, staging) ->
+                    val destino = File(destinoDir, factura.archivo)
+                    staging.copyTo(destino, overwrite = true)
+                }
+                limpiarFacturasHuerfanas(respaldo.facturas)
+                respaldarAutomatico()
+                runOnUiThread {
+                    if (isDestroyed || isFinishing) return@runOnUiThread
+                    actualizarFacturas?.invoke()
+                    mostrarPantalla(pantalla)
+                    avisar(getString(R.string.respaldo_zip_importado))
+                }
+            } catch (e: Exception) {
+                RegistroErrores.registrar(this, e, "aplicarRespaldoZip")
+                runOnUiThread {
+                    if (isDestroyed || isFinishing) return@runOnUiThread
+                    avisar(getString(R.string.error_importar))
+                }
+            } finally {
+                stagingDir.deleteRecursively()
+                respaldo.extraido.deleteRecursively()
+            }
         }
     }
 
@@ -3214,15 +3676,25 @@ class MainActivity : Activity() {
             .setMessage(getString(R.string.confirmar_reemplazo_facturas, facturas.size))
             .setNegativeButton(R.string.cancelar, null)
             .setPositiveButton(R.string.reemplazar) { _, _ ->
-                try {
-                    prepararRespaldo()
-                    base.reemplazarFacturas(facturas)
-                    respaldarAutomatico()
-                    actualizarFacturas?.invoke()
-                    avisar(getString(R.string.facturas_importadas))
-                } catch (e: Exception) {
-                    RegistroErrores.registrar(this, e, "confirmarReemplazoFacturas")
-                    avisar(getString(R.string.error_importar))
+                if (isDestroyed || isFinishing) return@setPositiveButton
+                consultaExecutor.execute {
+                    try {
+                        prepararRespaldo()
+                        val actuales = base.todos()
+                        base.reemplazarTodoYFacturas(actuales, facturas)
+                        respaldarAutomatico()
+                        runOnUiThread {
+                            if (isDestroyed || isFinishing) return@runOnUiThread
+                            actualizarFacturas?.invoke()
+                            avisar(getString(R.string.facturas_importadas))
+                        }
+                    } catch (e: Exception) {
+                        RegistroErrores.registrar(this, e, "confirmarReemplazoFacturas")
+                        runOnUiThread {
+                            if (isDestroyed || isFinishing) return@runOnUiThread
+                            avisar(getString(R.string.error_importar))
+                        }
+                    }
                 }
             }
             .show()
@@ -3257,15 +3729,20 @@ class MainActivity : Activity() {
             )
             .setNegativeButton(R.string.cancelar, null)
             .setPositiveButton(R.string.reemplazar) { _, _ ->
-                try {
-                    val facturasRespaldo = if (restaurarFacturas) {
-                        val archivoFacturas = File(filesDir, Respaldos.FACTURAS_ANTERIOR)
-                        if (archivoFacturas.exists()) {
-                            val contenidoFacturas = archivoFacturas.readText(Charsets.UTF_8)
-                            if (DatosIO.cabeceraFacturasValida(contenidoFacturas)) {
-                                DatosIO.parsearCsvFacturas(contenidoFacturas).filter { factura ->
-                                    factura.archivo.isBlank() ||
-                                        archivoInterno(factura)?.isFile == true
+                if (isDestroyed || isFinishing) return@setPositiveButton
+                consultaExecutor.execute {
+                    try {
+                        val facturasRespaldo = if (restaurarFacturas) {
+                            val archivoFacturas = File(filesDir, Respaldos.FACTURAS_ANTERIOR)
+                            if (archivoFacturas.exists()) {
+                                val contenidoFacturas = archivoFacturas.readText(Charsets.UTF_8)
+                                if (DatosIO.cabeceraFacturasValida(contenidoFacturas)) {
+                                    DatosIO.parsearCsvFacturas(contenidoFacturas).filter { factura ->
+                                        factura.archivo.isBlank() ||
+                                            archivoInterno(factura)?.isFile == true
+                                    }
+                                } else {
+                                    null
                                 }
                             } else {
                                 null
@@ -3273,18 +3750,21 @@ class MainActivity : Activity() {
                         } else {
                             null
                         }
-                    } else {
-                        null
+                        prepararRespaldo()
+                        base.reemplazarTodoYFacturas(preparados, facturasRespaldo ?: emptyList())
+                        respaldarAutomatico()
+                        runOnUiThread {
+                            if (isDestroyed || isFinishing) return@runOnUiThread
+                            mostrarPantalla(pantalla)
+                            avisar(getString(R.string.datos_reemplazados))
+                        }
+                    } catch (e: Exception) {
+                        RegistroErrores.registrar(this, e, "confirmarReemplazo")
+                        runOnUiThread {
+                            if (isDestroyed || isFinishing) return@runOnUiThread
+                            avisar(getString(R.string.error_importar))
+                        }
                     }
-                    prepararRespaldo()
-                    base.reemplazarTodo(preparados)
-                    facturasRespaldo?.let { base.reemplazarFacturas(it) }
-                    respaldarAutomatico()
-                    mostrarPantalla(pantalla)
-                    avisar(getString(R.string.datos_reemplazados))
-                } catch (e: Exception) {
-                    RegistroErrores.registrar(this, e, "confirmarReemplazo")
-                    avisar(getString(R.string.error_importar))
                 }
             }
             .show()

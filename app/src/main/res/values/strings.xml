@@ -82,7 +82,7 @@
     <string name="saludo_manana">Buenos días</string>
     <string name="saludo_tarde">Buenas tardes</string>
     <string name="saludo_noche">Buenas noches</string>
-    <string name="progreso_inicial">0% cobrado</string>
+    <string name="progreso_inicial">0%% cobrado</string>
     <string name="progreso_cobrado">%1$d%% cobrado</string>
     <string name="subtitulo_home">Ingresos y cobros de servicios funerarios</string>
     <string name="subtitulo_inicio">Resumen general</string>
@@ -162,14 +162,24 @@
     <string name="datos_reemplazados">Datos reemplazados</string>
     <string name="no_hay_copia">No hay copia anterior disponible</string>
     <string name="copia_vacia">La copia anterior está vacía</string>
-    <string name="csv_exportado">CSV exportado a Descargas</string>
+    <string name="csv_exportado">CSV actualizado en Descargas</string>
     <string name="no_se_pudo_crear_archivo">No se pudo crear el archivo</string>
     <string name="no_se_pudo_escribir_archivo">No se pudo escribir el archivo</string>
+    <string name="sin_datos_para_copiar">No hay datos para copiar</string>
+    <string name="instantanea_guardada">Instantánea guardada en Descargas</string>
+    <string name="instantanea_fallida">No se pudo guardar la instantánea</string>
+    <string name="instantanea_accion">Guardar copia con fecha  ›</string>
+    <string name="copias_se_sobreescriben">Las copias se sobrescriben en cada respaldo: no se crea un archivo nuevo.</string>
+    <string name="datos_seccion_crear">Crear copia</string>
+    <string name="datos_seccion_restaurar">Restaurar</string>
+    <string name="datos_seccion_importar">Importar</string>
+    <string name="datos_seccion_otros">Otros</string>
+    <string name="importar_datos_accion">Importar datos (CSV o JSON)  ›</string>
+    <string name="copias_titulo">Copias en Descargas</string>
+    <string name="copia_externa_vacia">Aún no hay copias en Descargas</string>
     <string name="datos_titulo">Datos</string>
     <string name="volver_ajustes">‹ Ajustes</string>
     <string name="exportar_csv_accion">Exportar CSV  ›</string>
-    <string name="importar_csv_accion">Importar CSV  ›</string>
-    <string name="importar_json_accion">Importar respaldo JSON  ›</string>
     <string name="importar_zip_accion">Importar respaldo completo (ZIP)  ›</string>
     <string name="restaurar_respaldo_accion">Restaurar respaldo  ›</string>
     <string name="reporte_mensual_accion">Reporte mensual  ›</string>
@@ -177,11 +187,28 @@
     <string name="notificacion_titulo">Pendiente por cobrar: %1$s</string>
     <string name="notificacion_texto">%1$d servicios por cobrar · %2$s</string>
     <string name="tasas_bcv">Tasas BCV</string>
+    <string name="tasas_cambio">Tasas de cambio</string>
     <string name="hace_poco">hace poco</string>
-    <string name="tasas_desactualizadas">Desactualizada</string>
+    <string name="hace_un_momento">Ahora</string>
+    <plurals name="hace_minutos">
+        <item quantity="one">Hace %1$d minuto</item>
+        <item quantity="other">Hace %1$d minutos</item>
+    </plurals>
+    <plurals name="hace_horas">
+        <item quantity="one">Hace %1$d hora</item>
+        <item quantity="other">Hace %1$d horas</item>
+    </plurals>
+    <string name="tasas_desactualizadas">Desactualizadas</string>
+    <string name="tasas_sin_datos">Sin datos</string>
+    <string name="datos_bcv">BCV: %1$s</string>
     <string name="etiqueta_dolar">Dólar</string>
     <string name="etiqueta_euro">Euro</string>
     <string name="etiqueta_usdt">USDT</string>
+    <string name="etiqueta_dolar_bcv">Dólar BCV</string>
+    <string name="etiqueta_euro_bcv">Euro BCV</string>
+    <string name="etiqueta_usdt_p2p">USDT P2P</string>
+    <string name="etiqueta_usdt_ref">USDT ref.</string>
+    <string name="cd_tasa_valor">%1$s: %2$s bolívares</string>
     <string name="nombre_tasa_usdt">USDT</string>
     <string name="subtitulo_tasa">1 %1$s = Bs %2$s</string>
     <string name="actualizar_tasas">↻ Actualizar tasas</string>
@@ -207,7 +234,7 @@
     <string name="sin_resultado_calculadora">Aún no hay resultado</string>
     <string name="etiqueta_portapapeles_tasa">resultado de tasa</string>
     <string name="resultado_copiado">Resultado copiado</string>
-    <string name="actualizando_tasas">↻ Actualizando...</string>
+    <string name="actualizando_tasas">Actualizando…</string>
     <string name="titulo_calculadora_tasas">Calculadora de tasas</string>
     <string name="campo_dolares">Dólares (US$)</string>
     <string name="campo_euros">Euros (€)</string>
@@ -224,6 +251,7 @@
     <string name="tasas_actualizadas">Tasas actualizadas</string>
     <string name="error_actualizar_tasas">No se pudieron actualizar: %1$s</string>
     <string name="tasas_sin_conexion">Sin conexión: usando tasas guardadas</string>
+    <string name="error_tasas_red">No se pudieron actualizar las tasas. Revisa tu conexión.</string>
     <string name="usar_biometria">Usar biometría si está disponible</string>
     <string name="filtro_estado_titulo">Estado</string>
     <string name="desde">Desde</string>
@@ -239,7 +267,19 @@
     <string name="recordatorios_accion">Recordatorios  ›</string>
     <string name="ayuda_accion">Ayuda  ›</string>
     <string name="apariencia_titulo">Apariencia</string>
-    <string name="apariencia_subtitulo">Tema claro fijo · elige una paleta de colores</string>
+    <string name="apariencia_subtitulo">Previsualiza el tema y aplica los cambios al terminar</string>
+    <string name="apariencia_vista_previa">VISTA PREVIA</string>
+    <string name="apariencia_resumen">Paleta %1$s · Modo %2$s · Texto %3$s</string>
+    <string name="apariencia_sin_cambios">Todo aplicado</string>
+    <string name="apariencia_cambios_pendientes">Cambios sin aplicar</string>
+    <string name="restablecer">Restablecer</string>
+    <string name="apariencia_preview_app">FunePro · vista de muestra</string>
+    <string name="apariencia_preview_titulo">Cipriana Pirela</string>
+    <string name="apariencia_preview_subtitulo">Escorial · Preservación</string>
+    <string name="apariencia_preview_detalle">30,00 · 08/12/2026</string>
+    <string name="apariencia_preview_texto">Así se verá el texto de la app con el tamaño elegido.</string>
+    <string name="apariencia_preview_boton">Registrar</string>
+    <string name="apariencia_preview_boton_secundario">Ver detalles</string>
     <string name="paleta_de_colores">PALETA DE COLORES</string>
     <string name="color_actual">Color actual: %1$s</string>
     <string name="color_actual_inicial">Color actual: Burdeos</string>
@@ -299,6 +339,7 @@
     <string name="error_requerido">Requerido</string>
     <string name="error_monto_mayor_cero">Debe ser mayor a cero</string>
     <string name="error_formato_fecha">Use AAAA-MM-DD</string>
+    <string name="error_guardar">No se pudo guardar</string>
     <string name="servicio_guardado">Servicio guardado</string>
     <string name="abono_info">%1$s\nPendiente: %2$s</string>
     <string name="abono_registrado">Abono registrado</string>
@@ -366,11 +407,17 @@
     <string name="filtro_empresa_titulo">Empresa</string>
     <string name="filtro_rango_titulo">Rango de fechas</string>
     <string name="notificacion_detalle">Más antiguo: %1$s (%2$s)</string>
+    <string name="notificacion_linea">• %1$s: %2$s</string>
+    <string name="notificacion_mas">y %1$d más…</string>
     <string name="recordatorios_hora">Recordatorio diario a las %1$s</string>
     <string name="recordatorios_hora_titulo">Hora del recordatorio</string>
     <string name="respaldar_ahora">Respaldar ahora</string>
     <string name="ultimo_respaldo">Último respaldo: %1$s · %2$d registros</string>
     <string name="ultimo_respaldo_nunca">Aún no hay respaldos automáticos</string>
+    <string name="copia_externa_resumen">Copia externa: %1$s · %2$s · %3$s</string>
+    <string name="copia_externa_inexistente">No hay copias externas</string>
+    <string name="restaurar_copia_externa_accion">Restaurar desde la copia externa  ›</string>
+    <string name="copia_externa_restaurada">Copia externa cargada. Revisa y confirma el reemplazo.</string>
     <string name="respaldo_realizado">Respaldo guardado (%1$d registros)</string>
     <string name="modo_oscuro_titulo">Modo de la app</string>
     <string name="modo_auto">Sistema</string>
@@ -407,6 +454,7 @@
     <string name="facturas_titulo">Facturas</string>
     <string name="facturas_agregar">Adjuntar factura</string>
     <string name="facturas_vacio">Sin facturas adjuntas</string>
+    <string name="facturas_vacio_hint">Adjunta una foto o PDF para tenerlas siempre a mano.</string>
     <string name="factura_abrir">Abrir</string>
     <string name="factura_quitar">Quitar</string>
     <string name="factura_agregada">Factura agregada</string>
@@ -441,5 +489,15 @@
     <string name="adjuntar_factura">Adjuntar factura</string>
     <string name="abierto">Abierto</string>
     <string name="quitar_factura">Quitar</string>
+    <string name="compartir_factura">Compartir factura</string>
+    <string name="compartir_opciones">¿Cómo quieres compartirlo?</string>
+    <string name="compartir_opcion_texto">Compartir como texto</string>
+    <string name="compartir_opcion_pdf">Compartir comprobante en PDF</string>
+    <string name="pdf_titulo">Comprobante de servicio</string>
+    <string name="pdf_codigo">N.º</string>
+    <string name="pdf_servicio">Servicio</string>
+    <string name="pdf_saldo">Saldo pendiente</string>
+    <string name="pdf_pie">Generado por %1$s</string>
+    <string name="pdf_error">No se pudo generar el comprobante PDF</string>
     </resources>
 

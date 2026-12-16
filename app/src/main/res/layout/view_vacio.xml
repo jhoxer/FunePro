@@ -10,9 +10,7 @@
         android:layout_width="@dimen/tamano_vacio"
         android:layout_height="@dimen/tamano_vacio"
         android:background="@drawable/bg_circulo_suave"
-        android:elevation="@dimen/elevacion_4"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro">
+        android:elevation="@dimen/elevacion_4">
 
         <ImageView
             android:id="@+id/icono_vacio"

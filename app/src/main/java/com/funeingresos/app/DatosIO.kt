@@ -10,8 +10,10 @@ object DatosIO {
     private fun formatoFecha(): SimpleDateFormat =
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply { isLenient = false }
 
-    fun parseMonto(texto: String): Double =
-        texto.trim().replace(",", ".").replace(" ", "").toDoubleOrNull() ?: 0.0
+    fun parseMonto(texto: String): Double {
+        val valor = texto.trim().replace(",", ".").replace(" ", "").toDoubleOrNull() ?: 0.0
+        return if (valor.isFinite()) valor else 0.0
+    }
 
     fun validarFecha(texto: String): String? = try {
         if (formatoFecha().parse(texto) != null) texto else null
@@ -98,7 +100,7 @@ object DatosIO {
             val campos = dividirCsv(linea)
             val nombre = campo(campos, "nombre")
             val monto = campo(campos, "monto").replace(",", ".").toDoubleOrNull()
-                ?: return@mapNotNull null
+                ?.takeIf { it.isFinite() } ?: return@mapNotNull null
             if (nombre.isEmpty() || monto <= 0.0) return@mapNotNull null
             val fechaTexto = campo(campos, "fecha")
             Ingreso(
@@ -109,7 +111,7 @@ object DatosIO {
                 fecha = validarFecha(fechaTexto) ?: formato.format(hoy),
                 monto = monto,
                 abonado = campo(campos, "abonado").replace(",", ".")
-                    .toDoubleOrNull()?.coerceIn(0.0, monto) ?: 0.0,
+                    .toDoubleOrNull()?.takeIf { it.isFinite() }?.coerceIn(0.0, monto) ?: 0.0,
                 notas = campo(campos, "notas"),
                 horaMin = campo(campos, "hora_min").toIntOrNull() ?: -1,
                 telefono = campo(campos, "telefono"),
@@ -119,7 +121,8 @@ object DatosIO {
                 destino = campo(campos, "destino"),
                 reconstruccion = booleanoCsv(campo(campos, "reconstruccion")),
                 protesis = booleanoCsv(campo(campos, "protesis")),
-                costo = campo(campos, "costo").replace(",", ".").toDoubleOrNull() ?: 0.0,
+                costo = campo(campos, "costo").replace(",", ".")
+                    .toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
                 fotos = campo(campos, "fotos")
             )
         }
@@ -253,7 +256,11 @@ object DatosIO {
     }
 
     fun parsearRespaldoJson(texto: String, hoy: Date = Date()): List<Ingreso> {
-        val raiz = leerJson(texto) as? Map<*, *> ?: return emptyList()
+        val raiz = try {
+            leerJson(texto) as? Map<*, *>
+        } catch (_: Exception) {
+            return emptyList()
+        } ?: return emptyList()
         val servicios = (raiz["servicios"] as? List<*>) ?: (raiz["ingresos"] as? List<*>)
             ?: return emptyList()
         val formato = formatoFecha()
@@ -308,10 +315,13 @@ object DatosIO {
         }
     }
 
-    private fun numero(mapa: Map<*, *>, clave: String): Double = when (val valor = mapa[clave]) {
-        is Double -> valor
-        is String -> valor.replace(",", ".").toDoubleOrNull() ?: 0.0
-        else -> 0.0
+    private fun numero(mapa: Map<*, *>, clave: String): Double {
+        val valor = when (val bruto = mapa[clave]) {
+            is Double -> bruto
+            is String -> bruto.replace(",", ".").toDoubleOrNull() ?: 0.0
+            else -> 0.0
+        }
+        return if (valor.isFinite()) valor else 0.0
     }
 
     private fun numeroLong(mapa: Map<*, *>, clave: String): Long = when (val valor = mapa[clave]) {
@@ -360,6 +370,10 @@ object DatosIO {
 
         fun leer(): Any? {
             val valor = valor()
+            saltarEspacios()
+            if (indice < texto.length) {
+                throw IllegalArgumentException("Residuo inesperado después del JSON en posición $indice")
+            }
             return valor
         }
 
@@ -395,13 +409,19 @@ object DatosIO {
             saltarEspacios()
             if (indice < texto.length && texto[indice] == '}') {
                 indice++
+                saltarEspacios()
                 return resultado
             }
             while (indice < texto.length) {
                 saltarEspacios()
-                val clave = if (indice < texto.length && texto[indice] == '"') cadena() else break
+                if (indice >= texto.length || texto[indice] != '"') {
+                    throw IllegalArgumentException("Se esperaba clave de objeto en posición $indice")
+                }
+                val clave = cadena()
                 saltarEspacios()
-                if (indice >= texto.length || texto[indice] != ':') break
+                if (indice >= texto.length || texto[indice] != ':') {
+                    throw IllegalArgumentException("Se esperaba ':' después de la clave '$clave' en posición $indice")
+                }
                 indice++
                 resultado[clave] = valor()
                 saltarEspacios()
@@ -411,10 +431,12 @@ object DatosIO {
                 }
                 if (indice < texto.length && texto[indice] == '}') {
                     indice++
+                    saltarEspacios()
+                    return resultado
                 }
-                break
+                throw IllegalArgumentException("Se esperaba ',' o '}' en posición $indice")
             }
-            return resultado
+            throw IllegalArgumentException("Objeto sin cerrar (falta '}')")
         }
 
         private fun arreglo(): List<Any?> {
@@ -423,6 +445,7 @@ object DatosIO {
             saltarEspacios()
             if (indice < texto.length && texto[indice] == ']') {
                 indice++
+                saltarEspacios()
                 return resultado
             }
             while (indice < texto.length) {
@@ -434,10 +457,12 @@ object DatosIO {
                 }
                 if (indice < texto.length && texto[indice] == ']') {
                     indice++
+                    saltarEspacios()
+                    return resultado
                 }
-                break
+                throw IllegalArgumentException("Se esperaba ',' o ']' en posición $indice")
             }
-            return resultado
+            throw IllegalArgumentException("Array sin cerrar (falta ']')")
         }
 
         private fun cadena(): String {

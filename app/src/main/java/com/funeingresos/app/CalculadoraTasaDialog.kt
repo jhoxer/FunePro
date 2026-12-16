@@ -42,11 +42,11 @@ class CalculadoraTasaDialog(context: Context) : Dialog(context, TemaApp.estiloDi
         calculadora.botonPlegar.visibility = View.GONE
         calculadora.conectar()
 
-        val prefs = context.getSharedPreferences("tasas_funerarios", Context.MODE_PRIVATE)
+        val tasas = TasasServicio.leer(context)
         calculadora.setTasas(
-            prefs.getFloat("tasa_dolar", 0f).toDouble(),
-            prefs.getFloat("tasa_euro", 0f).toDouble(),
-            prefs.getFloat("tasa_usdt", 0f).toDouble()
+            tasas.dolar,
+            tasas.euro,
+            tasas.usdt
         )
     }
 }

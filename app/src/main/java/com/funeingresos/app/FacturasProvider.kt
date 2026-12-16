@@ -67,10 +67,16 @@ class FacturasProvider : ContentProvider() {
     ): Int = 0
 
     private fun archivoDe(uri: Uri): File? {
-        val nombre = uri.lastPathSegment ?: return null
+        val segmentos = uri.pathSegments ?: return null
+        val (carpeta, nombre) = when (segmentos.size) {
+            1 -> "facturas" to segmentos[0]
+            2 -> segmentos[0] to segmentos[1]
+            else -> return null
+        }
+        if (carpeta != "facturas" && carpeta != Comprobantes.DIRECTORIO) return null
         if (!nombreArchivoSeguro(nombre)) return null
         val base = context?.filesDir ?: return null
-        val archivo = File(File(base, "facturas"), nombre)
+        val archivo = File(File(base, carpeta), nombre)
         return archivo.takeIf { it.isFile }
     }
 

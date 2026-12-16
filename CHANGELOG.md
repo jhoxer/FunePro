@@ -1,5 +1,19 @@
 # Changelog
 
+## Sin publicar — Tema Grafito, respaldos externos, recordatorios y PDF
+- Rediseño visual con la paleta **Grafito** (`#37474F`) como tema por defecto: fondos, tarjetas, botones y acentos pasan a grises azulados.
+- Ajustes → Apariencia: **vista previa en vivo** de la paleta, el modo claro/oscuro y el tamaño del texto antes de aplicarlos (sin cerrar el diálogo ni reiniciar la app en cada toque), rejilla de paletas generada en código, resumen del estado y botón **Restablecer** (Grafito + sistema + normal).
+- La paleta **Burdeos** deja de ser un botón sin efecto: ahora tiene sus propios colores y estilos de actividad y de diálogo. Las instalaciones que tenían guardada esa clave por omisión pasan a Grafito, que es el aspecto que ya mostraban.
+- Modo oscuro coherente con el rediseño: los neutros rosados heredados del tema anterior se sustituyen por sus equivalentes Grafito.
+- El color de acento sigue a la paleta elegida en toda la interfaz, incluida la barra de progreso de la calculadora de tasas.
+- Copia externa estable en Descargas (`FunePro-actual-respaldo.csv` y `FunePro-actual-completo.zip`) que se sobrescribe en cada respaldo y nunca cae en la papelera, con "Restaurar desde la copia externa" en Ajustes → Datos, que ahora muestra los datos de la copia (fecha y tamaño) en lugar de "copia inexistente".
+- **Ya no se crea un archivo por copia**: se retiran la rotación con fecha y el CSV de marca de tiempo; el CSV y el ZIP de Descargas se reescriben siempre sobre los mismos dos nombres estables. El botón **"Guardar copia con fecha"** crea la instantánea con fecha y hora solo cuando se pide.
+- Ajustes → Datos reorganizado por secciones (Crear copia / Restaurar / Importar / Otros), con la importación unificada en un solo botón (CSV o JSON) y el estado de las dos copias estables a la vista.
+- El respaldo completo diario (`FunePro-completo-AAAAMMDD.zip`) deja de publicarse: solo quedan la copia estable reescribible y la instantánea manual.
+- Publicación de respaldos sin dejar archivos a medias: si la escritura en Descargas falla, la fila pendiente se elimina y al arrancar se barren las pendientes antiguas que quedaran huérfanas. La copia estable se reutiliza en vez de duplicarse con nombres "(1)".
+- Recordatorio diario de cobros pendientes con icono propio y hasta 5 servicios en la notificación.
+- Compartir comprobantes en PDF (A4) desde el detalle del servicio y desde las tarjetas de facturas, con un `ContentProvider` propio para pasar el archivo a otras apps.
+
 ## 1.5.33 (code 66) — Facturas autocontenidas y respaldo completo
 - Al adjuntar una factura se copia el archivo a almacenamiento interno (`files/facturas`): ya no depende del archivo original ni de permisos de URI. Si se borra o renombra la foto/PDF original, la factura sigue abriéndose.
 - Límite de 25 MB por factura y detección de duplicados por nombre y tamaño; la copia se hace en segundo plano para no bloquear la interfaz.

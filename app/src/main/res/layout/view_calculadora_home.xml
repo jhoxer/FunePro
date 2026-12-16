@@ -11,8 +11,6 @@
         android:background="@drawable/bg_card"
         android:clickable="true"
         android:elevation="@dimen/elevacion_4"
-            android:outlineAmbientShadowColor="?attr/colorPrimarioSuave"
-            android:outlineSpotShadowColor="?attr/colorPrimarioClaro"
         android:focusable="true"
         android:foreground="@drawable/ripple_tarjeta"
         android:orientation="vertical"
@@ -28,7 +26,7 @@
                 style="@style/Texto.Titulo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tasas_bcv"
+                android:text="@string/tasas_cambio"
                 android:textSize="@dimen/texto_16" />
 
             <View
@@ -36,10 +34,21 @@
                 android:layout_height="1dp"
                 android:layout_weight="1" />
 
+            <ProgressBar
+                android:id="@+id/home_tasa_progreso"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="@dimen/espacio_8"
+                android:importantForAccessibility="no"
+                android:indeterminateTint="?attr/colorPrimario"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/home_tasa_actual"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:text="@string/hace_poco"
                 android:textColor="@color/secundario"
                 android:textSize="@dimen/texto_12" />
@@ -60,7 +69,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/etiqueta_dolar"
+                    android:text="@string/etiqueta_dolar_bcv"
                     android:textColor="@color/secundario"
                     android:textSize="@dimen/texto_12" />
 
@@ -69,6 +78,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_4"
+                    android:fontFeatureSettings="tnum"
                     android:text="--"
                     android:textColor="@color/texto"
                     android:textSize="@dimen/texto_16"
@@ -84,7 +94,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/etiqueta_euro"
+                    android:text="@string/etiqueta_euro_bcv"
                     android:textColor="@color/secundario"
                     android:textSize="@dimen/texto_12" />
 
@@ -93,6 +103,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_4"
+                    android:fontFeatureSettings="tnum"
                     android:text="--"
                     android:textColor="@color/texto"
                     android:textSize="@dimen/texto_16"
@@ -106,9 +117,10 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/home_etiqueta_usdt"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/etiqueta_usdt"
+                    android:text="@string/etiqueta_usdt_p2p"
                     android:textColor="@color/secundario"
                     android:textSize="@dimen/texto_12" />
 
@@ -117,6 +129,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/espacio_4"
+                    android:fontFeatureSettings="tnum"
                     android:text="--"
                     android:textColor="@color/texto"
                     android:textSize="@dimen/texto_16"
@@ -145,7 +158,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_boton_secundario"
-                android:minWidth="0dp"
+                android:gravity="center"
+                android:minWidth="112dp"
                 android:minHeight="@dimen/tamano_tacto"
                 android:paddingStart="@dimen/espacio_12"
                 android:paddingTop="@dimen/espacio_8"
@@ -159,4 +173,3 @@
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
-
